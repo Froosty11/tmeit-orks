@@ -199,15 +199,15 @@ a:active,button:active,[role=button]:active{cursor:{{img:cursor_grab}} 16 8,grab
 [data-profile=footer]::before,[data-profile=footer]::after,[data-profile=qualifications]::before,[data-profile=qualifications]::after,
 [data-profile=webring-title]::after{left:calc(50% + 282px);bottom:128px;transform-origin:50% 100%;opacity:0;image-rendering:auto;
  filter:drop-shadow(0 6px 3px #0008)}
-[data-profile=footer]::before{width:340px;height:221px;--end-x:calc(50% - 300px);--end-y:-30px;
+[data-profile=footer]::before{width:340px;height:221px;--end-x:calc(50% - 460px);--end-y:14px;
  background:{{img:px_battlewagon}} center/contain no-repeat;animation:approach 12s cubic-bezier(.55,0,.85,.6) infinite,judder .28s steps(2) infinite}
-[data-profile=footer]::after{width:230px;height:157px;--end-x:calc(50% - 330px);--end-y:30px;
+[data-profile=footer]::after{width:230px;height:157px;--end-x:calc(50% - 430px);--end-y:34px;
  background:{{img:px_warbike1}} center/contain no-repeat;animation:approach 6s cubic-bezier(.55,0,.85,.6) -2.5s infinite,judder .2s steps(2) infinite}
-[data-profile=qualifications]::before{width:220px;height:171px;--end-x:calc(50% - 250px);--end-y:-40px;
+[data-profile=qualifications]::before{width:220px;height:171px;--end-x:calc(50% - 440px);--end-y:18px;
  background:{{img:px_warbike2}} center/contain no-repeat;animation:approach 6.8s cubic-bezier(.55,0,.85,.6) -5s infinite,judder .22s steps(2) infinite}
-[data-profile=qualifications]::after{width:200px;height:137px;--end-x:calc(50% - 360px);--end-y:60px;
+[data-profile=qualifications]::after{width:200px;height:137px;--end-x:calc(50% - 420px);--end-y:42px;
  background:{{img:px_warbike2}} center/contain no-repeat;animation:approach 5.6s cubic-bezier(.55,0,.85,.6) -1s infinite,judder .19s steps(2) infinite}
-[data-profile=webring-title]::after{width:210px;height:143px;--end-x:calc(50% - 280px);--end-y:10px;
+[data-profile=webring-title]::after{width:210px;height:143px;--end-x:calc(50% - 450px);--end-y:26px;
  background:{{img:px_warbike1}} center/contain no-repeat;animation:approach 7.4s cubic-bezier(.55,0,.85,.6) -6.5s infinite,judder .21s steps(2) infinite}
 /* da Stompa loomin' in da haze on da horizon */
 [data-profile=webring]::before{left:4%;bottom:124px;width:150px;height:124px;image-rendering:auto;z-index:1;
@@ -215,8 +215,8 @@ a:active,button:active,[role=button]:active{cursor:{{img:cursor_grab}} 16 8,grab
  animation:stomp 2.4s steps(2) infinite}
 [data-profile=webring]::after{content:"pixel art: SteelJoe";right:6px;bottom:4px;z-index:9;font:400 10px/1 var(--fs);color:#f6d487;opacity:.75;text-shadow:1px 1px 0 #000}
 @keyframes approach{
- 0%{left:calc(50% + 282px);bottom:128px;transform:translateX(-50%) scale(.05);opacity:0;z-index:1}
- 5%{opacity:1}
+ 0%{left:calc(50% + 282px);bottom:131px;transform:translateX(-50%) scale(.09);opacity:0;z-index:1}
+ 3%{opacity:1}
  55%{z-index:3}
  80%{left:var(--end-x);bottom:var(--end-y);transform:translateX(-50%) scale(1);opacity:1;z-index:6}
  80.1%,100%{opacity:0;left:var(--end-x);bottom:var(--end-y);transform:translateX(-50%) scale(1)}}
