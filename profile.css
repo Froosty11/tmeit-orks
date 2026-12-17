@@ -119,19 +119,46 @@ a,button,[role=button],summary,label{cursor:{{img:cursor_hot}} 10 4,pointer!impo
 
 /* ---------- hatches: grots pop out of da panel corners ---------- */
 [data-profile=section]::before,[data-profile=section]::after{content:"";position:absolute;right:-30px;bottom:-30px;width:68px;height:68px;
- pointer-events:none;z-index:6;animation-duration:11s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+ pointer-events:none;z-index:6;animation-duration:11s,55s;animation-timing-function:ease-in-out,linear;animation-iteration-count:infinite}
 [data-profile=section]::before{border-radius:50%;filter:drop-shadow(3px 4px 0 #000a);
- background:{{hatch_ring}} center/100% no-repeat,{{img:grot_peek}} 50% 80px/84% no-repeat,radial-gradient(#000 48%,#1d1915 70%);
- animation-name:grot-peek}
+ background:{{hatch_ring}} center/100% no-repeat,{{img:grot_1}} 50% 80px/84% no-repeat,radial-gradient(#000 48%,#1d1915 70%);
+ animation-name:grot-peek,grot-swap}
 [data-profile=section]::after{background:{{hatch_door}} center/100% no-repeat;transform-origin:16% 50%;animation-name:hatch}
-[data-profile=section]:nth-of-type(2)::before,[data-profile=section]:nth-of-type(2)::after{animation-delay:-3.5s}
-[data-profile=section]:nth-of-type(3)::before,[data-profile=section]:nth-of-type(3)::after{animation-delay:-7s;animation-duration:13s}
-[data-profile=section]:nth-of-type(4)::before,[data-profile=section]:nth-of-type(4)::after{animation-delay:-9.5s;animation-duration:9s}
+[data-profile=section]:nth-of-type(2)::before,[data-profile=section]:nth-of-type(2)::after{animation-delay:-25.5s}
+[data-profile=section]:nth-of-type(3)::before,[data-profile=section]:nth-of-type(3)::after{animation-delay:-46s;animation-duration:13s,65s}
+[data-profile=section]:nth-of-type(4)::before,[data-profile=section]:nth-of-type(4)::after{animation-delay:-9.5s;animation-duration:9s,45s}
 @keyframes hatch{0%,52%{transform:perspective(220px) rotateY(0)}58%,84%{transform:perspective(220px) rotateY(-118deg)}
  60%{transform:perspective(220px) rotateY(-100deg)}90%,100%{transform:perspective(220px) rotateY(0)}}
 @keyframes grot-peek{0%,57%{background-position:center,50% 80px,center}62%{background-position:center,50% 8px,center}
  66%,69%{background-position:center,30% 8px,center}73%,76%{background-position:center,70% 8px,center}
  79%{background-position:center,50% 6px,center}83%,100%{background-position:center,50% 80px,center}}
+/* a different grot each time da hatch opens (swaps while it's shut) */
+@keyframes grot-swap{
+ 0%,19.9%{background-image:{{hatch_ring}},{{img:grot_1}},radial-gradient(#000 48%,#1d1915 70%)}
+ 20%,39.9%{background-image:{{hatch_ring}},{{img:grot_2}},radial-gradient(#000 48%,#1d1915 70%)}
+ 40%,59.9%{background-image:{{hatch_ring}},{{img:grot_3}},radial-gradient(#000 48%,#1d1915 70%)}
+ 60%,79.9%{background-image:{{hatch_ring}},{{img:grot_4}},radial-gradient(#000 48%,#1d1915 70%)}
+ 80%,100%{background-image:{{hatch_ring}},{{img:grot_5}},radial-gradient(#000 48%,#1d1915 70%)}}
+
+/* ---------- panel variety ---------- */
+/* Images: Evil Sunz red paint job wiv dags */
+[data-profile=section]:nth-of-type(1){background:{{dags}} 0 0/auto 18px repeat-x,linear-gradient(170deg,#7a1015e6,#3e080be6),var(--deck)!important;padding-top:26px}
+/* About: welded plate */
+[data-profile=section]:nth-of-type(2){border-image:{{frame_weld}} 24 round}
+/* Shifts: tread plate in a hazard frame */
+[data-profile=section]:nth-of-type(3){border-image:{{frame_hazard}} 24 round;
+ background:linear-gradient(#0000008c,#0000008c),{{tread}} 0 0/32px!important}
+/* History: rusty deck wiv a stencilled glyph */
+[data-profile=section]:nth-of-type(4){background:{{img:glyph_red}} right 26px top 16px/96px no-repeat,linear-gradient(#0000004d,#0000004d),var(--deck)!important}
+
+/* ---------- cables strung between da panels ---------- */
+[data-profile=section-header]::after{content:"";position:absolute;pointer-events:none;z-index:7;filter:drop-shadow(3px 4px 0 #0008)}
+[data-profile=section]:nth-of-type(1) [data-profile=section-header]::after{top:-44px;right:22%;width:60px;height:93px;
+ background:{{cable_plug}} top/contain no-repeat;transform-origin:20px 0;animation:dangle 4s ease-in-out infinite}
+[data-profile=section]:nth-of-type(2) [data-profile=section-header]::after{top:-66px;left:8%;width:124px;height:66px;background:{{cables_a}} center/contain no-repeat}
+[data-profile=section]:nth-of-type(3) [data-profile=section-header]::after{top:-66px;right:12%;width:130px;height:66px;background:{{cables_b}} center/contain no-repeat}
+[data-profile=section]:nth-of-type(4) [data-profile=section-header]::after{top:-66px;left:38%;width:124px;height:66px;background:{{cables_a}} center/contain no-repeat;transform:scaleX(-1)}
+@keyframes dangle{50%{transform:rotate(6deg)}}
 
 /* ---------- banners hangin' beside da plate on wide screens ---------- */
 @media(min-width:1400px){

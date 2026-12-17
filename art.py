@@ -421,7 +421,116 @@ def hatch_door():
     return svg(128, 128, body, defs)
 
 
+def _cable(d, color, width, stripe=None):
+    out = (f"<path d='{d}' fill='none' stroke='{INK}' stroke-width='{width + 3}' stroke-linecap='round'/>"
+           f"<path d='{d}' fill='none' stroke='{color}' stroke-width='{width}' stroke-linecap='round'/>")
+    if stripe:
+        out += f"<path d='{d}' fill='none' stroke='{stripe}' stroke-width='{width}' stroke-dasharray='6 6'/>"
+    return out + f"<path d='{d}' fill='none' stroke='#fff' stroke-opacity='.22' stroke-width='{max(1, width / 4)}' transform='translate(-1 -1.5)'/>"
+
+
+def _clamp(x, y, w=30):
+    return (f"<rect x='{x - w / 2 + 1}' y='{y - 6 + 2}' width='{w}' height='13' fill='#000' opacity='.5'/>"
+            f"<rect x='{x - w / 2}' y='{y - 6}' width='{w}' height='13' rx='2' fill='#6d685f' stroke='{INK}' stroke-width='2'/>"
+            f"<circle cx='{x - w / 2 + 5}' cy='{y}' r='2.5' fill='#bdb7aa' stroke='{INK}'/>"
+            f"<circle cx='{x + w / 2 - 5}' cy='{y}' r='2.5' fill='#bdb7aa' stroke='{INK}'/>")
+
+
+def cables_a():
+    """Cable bundle running down between two panels, clamped at both ends."""
+    body = (
+        _cable("M14 6 C14 40 70 30 104 58", "#1d1b18", 7)
+        + _cable("M22 6 C26 48 76 40 110 58", "#b3141c", 5)
+        + _cable("M8 6 C2 36 60 22 98 58", "#e8b800", 4, stripe="#16130e")
+        + "<rect x='52' y='27' width='9' height='16' rx='2' fill='#2a2724' stroke='#16130e' stroke-width='2' transform='rotate(-30 56 35)'/>"
+        + _clamp(16, 6) + _clamp(104, 58)
+    )
+    return svg(124, 66, body)
+
+
+def cables_b():
+    """Mirror-ish bundle with a sagging loop."""
+    body = (
+        _cable("M110 6 C120 60 40 54 18 58", "#1d1b18", 8)
+        + _cable("M102 6 C104 44 50 36 26 58", "#3b5a14", 5)
+        + _cable("M116 6 C128 30 70 70 12 58", "#b3141c", 4)
+        + _clamp(108, 6) + _clamp(18, 58)
+    )
+    return svg(130, 66, body)
+
+
+def cable_plug():
+    """A loose cable dangling from a clamp, ending in a sparking plug."""
+    sparks = "".join(
+        f"<path d='M{38 + dx} {112 + dy} l{ex} {ey}' stroke='#ffe066' stroke-width='2' stroke-linecap='round'/>"
+        for dx, dy, ex, ey in [(0, 0, -8, 6), (4, 2, 2, 10), (8, 0, 9, 5), (-3, -3, -9, -2), (10, -3, 9, -4)])
+    body = (
+        _cable("M20 8 C14 50 52 60 40 96", "#1d1b18", 6)
+        + _cable("M28 8 C30 40 60 44 58 70", "#e8b800", 4, stripe="#16130e")
+        + f"<rect x='33' y='92' width='14' height='18' rx='2' fill='#8a847a' stroke='{INK}' stroke-width='2'/>"
+        + f"<path d='M36 110 v6 M44 110 v6' stroke='#d8d2c4' stroke-width='2.5'/>"
+        + f"<rect x='53' y='66' width='10' height='12' rx='2' fill='#b3141c' stroke='{INK}' stroke-width='2'/>"
+        + sparks + _clamp(24, 8, 34)
+    )
+    return svg(80, 124, body)
+
+
+def tread():
+    """Diamond tread plate tile."""
+    diamond = ("<g transform='translate({x} {y}) rotate({r})'><rect x='-7' y='-2.2' width='14' height='4.4' rx='2.2' fill='#000' opacity='.55' transform='translate(1 1.4)'/>"
+               "<rect x='-7' y='-2.2' width='14' height='4.4' rx='2.2' fill='#6a665e'/>"
+               "<rect x='-6' y='-2' width='12' height='1.6' rx='.8' fill='#a7a197' opacity='.7'/></g>")
+    body = "<rect width='32' height='32' fill='#3a3732'/>" + "".join(
+        diamond.format(x=x, y=y, r=r) for x, y, r in [(8, 8, 45), (24, 24, 45), (24, 8, -45), (8, 24, -45)])
+    return svg(32, 32, body)
+
+
+def frame_hazard():
+    """Border-image frame (slice 24) wiv hazard stripes and corner bolts."""
+    body = (
+        "<defs><clipPath id='f'><path d='M0 0H96V96H0Z M24 24V72H72V24Z' clip-rule='evenodd'/></clipPath>"
+        "<pattern id='h' width='16' height='16' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'>"
+        f"<rect width='16' height='16' fill='#e8b800'/><rect width='8' height='16' fill='{INK}'/></pattern></defs>"
+        "<g clip-path='url(#f)'><rect width='96' height='96' fill='url(#h)'/>"
+        "<rect width='96' height='96' fill='#000' opacity='.12'/></g>"
+        f"<rect x='1.5' y='1.5' width='93' height='93' fill='none' stroke='{INK}' stroke-width='3'/>"
+        f"<rect x='24' y='24' width='48' height='48' fill='none' stroke='{INK}' stroke-width='3'/>"
+        + "".join(f"<circle cx='{x}' cy='{y}' r='6' fill='#8a847a' stroke='{INK}' stroke-width='2'/><circle cx='{x - 1.5}' cy='{y - 1.5}' r='2' fill='#ddd'/>"
+                  for x, y in [(12, 12), (84, 12), (12, 84), (84, 84)])
+    )
+    return svg(96, 96, body)
+
+
+def frame_weld():
+    """Border-image frame (slice 24): plain plate edge wiv a sloppy orange weld bead."""
+    bead = lambda pts: f"<polyline points='{pts}' fill='none' stroke='#8a5a2c' stroke-width='5' stroke-linejoin='round'/><polyline points='{pts}' fill='none' stroke='#d79a4e' stroke-width='2' stroke-dasharray='2 3'/>"
+    zig = lambda horiz, c: " ".join((f"{i * 6},{c + (i % 2) * 2}" if horiz else f"{c + (i % 2) * 2},{i * 6}") for i in range(17))
+    body = (
+        "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#5d5850'/>"
+        "<stop offset='1' stop-color='#2f2c28'/></linearGradient>"
+        "<clipPath id='f'><path d='M0 0H96V96H0Z M24 24V72H72V24Z' clip-rule='evenodd'/></clipPath></defs>"
+        "<g clip-path='url(#f)'><rect width='96' height='96' fill='url(#g)'/>"
+        + bead(zig(True, 21)) + bead(zig(True, 73)) + bead(zig(False, 21)) + bead(zig(False, 73)) + "</g>"
+        f"<rect x='1.5' y='1.5' width='93' height='93' fill='none' stroke='{INK}' stroke-width='3'/>"
+        + "".join(f"<circle cx='{x}' cy='{y}' r='3.4' fill='#7a756b' stroke='{INK}' stroke-width='1.2'/>" for x, y in [(10, 10), (86, 10), (10, 86), (86, 86), (48, 10), (48, 86), (10, 48), (86, 48)])
+    )
+    return svg(96, 96, body)
+
+
+def dags():
+    """Evil Sunz red dag teeth strip (tiles horizontally)."""
+    teeth = "".join(f"<polygon points='{i * 16},0 {i * 16 + 16},0 {i * 16 + 9},16' fill='#d4161c' stroke='{INK}' stroke-width='2' stroke-linejoin='round'/>" for i in range(4))
+    return svg(64, 18, f"<rect width='64' height='3' fill='{INK}'/>{teeth}")
+
+
 ART = {
+    "cables_a": cables_a,
+    "cables_b": cables_b,
+    "cable_plug": cable_plug,
+    "tread": tread,
+    "frame_hazard": frame_hazard,
+    "frame_weld": frame_weld,
+    "dags": dags,
     "hatch_ring": hatch_ring,
     "hatch_door": hatch_door,
     "rust": rust_tile,

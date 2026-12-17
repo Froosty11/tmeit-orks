@@ -30,7 +30,9 @@ SOURCES = {
     "Speed_Freeks_Icons.png": "4/41/Speed_Freeks_Icons.png",
     "Grot_battle.png": "a/af/Grot_battle.png",
     "Evil_Sunz_Warbikes.png": "4/4e/Evil_Sunz_Warbikes.png",
-    "Gretchin2.jpg": "9/90/Gretchin2.jpg",
+    "Gretchin_-_Grot_Tekkies.jpg": "8/80/Gretchin_-_Grot_Tekkies.jpg",
+    "Gretchin_-_Gun_Crew.jpg": "4/48/Gretchin_-_Gun_Crew.jpg",
+    "Gretchin_-_Ammo_Runt_3.jpg": "9/97/Gretchin_-_Ammo_Runt_3.jpg",
 }
 
 
@@ -172,12 +174,19 @@ def main():
     bikes = trim(cut_white(load("Evil_Sunz_Warbikes.png")))
     save(fit(trim(bikes.crop((0, 0, bikes.width // 2, bikes.height // 2))), 360), "bike")
 
-    # Grot for the hatches: head and shoulders, cut out
-    grot = trim(cut_white(load("Gretchin2.jpg"), thresh=40))
-    # square crop centred on his ugly mug, for peeking out of hatches
-    w, h = grot.size
-    save(fit(grot.crop((int(w * .38), 0, int(w * .98), int(w * .60))), 200), "grot_peek")
-
+    # Grots for the hatches: head-and-shoulders crops of five different miniatures
+    grots = [
+        ("Gretchin_-_Grot_Tekkies.jpg", (555, 190, 775, 410)),  # big-eared tekkie
+        ("Gretchin_-_Grot_Tekkies.jpg", (190, 262, 400, 472)),  # tongue-out tekkie
+        ("Gretchin_-_Ammo_Runt_3.jpg", (160, 488, 390, 718)),   # pirate captain
+        ("Gretchin_-_Ammo_Runt_3.jpg", (525, 495, 745, 715)),   # sheriff
+        ("Gretchin_-_Gun_Crew.jpg", (465, 35, 665, 235)),       # yelling gun-crew grot
+    ]
+    cut = {}
+    for n, (src, box) in enumerate(grots, 1):
+        if src not in cut:
+            cut[src] = cut_white(load(src), thresh=40)
+        save(fit(cut[src].crop(box), 200), f"grot_{n}")
 
 if __name__ == "__main__":
     main()
