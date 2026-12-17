@@ -104,6 +104,44 @@ def cursor(glyph, rgb, name):
     print(f"{name:14} 32x32 png")
 
 
+# "Gog" glyph hands, redrawn on a 32-unit grid (rects/polygons in grid units)
+GOG_POINT = [  # index finger pointing up, other fingers curled
+    ("rect", (13, 4, 17, 17)),                       # pointing finger
+    ("rect", (17.8, 11, 20.4, 17)), ("rect", (21.2, 12, 23.8, 17)), ("rect", (24.6, 13.5, 26.6, 17)),  # knuckles
+    ("poly", [(8, 13), (12, 15), (12.6, 19), (8.5, 17)]),  # thumb
+    ("poly", [(11, 17.8), (26.6, 17.8), (26.6, 23), (23.5, 27), (14, 27), (11, 23.5)]),  # palm
+]
+GOG_POINT_LINES = []
+GOG_GRAB = [  # fist with finger up and thumb jutting out (the second Gog tile)
+    ("rect", (8, 4, 12, 13)),                        # finger up
+    ("rect", (8, 13.8, 21, 17)), ("rect", (8, 17.8, 21, 21)), ("rect", (8, 21.8, 21, 25)),  # curled fingers
+    ("poly", [(8, 25), (21, 25), (19, 28), (10, 28)]),
+    ("poly", [(21, 14), (27, 15), (27, 19), (21, 19)]),  # thumb
+]
+GOG_GRAB_LINES = []
+
+
+def gog_cursor(shapes, lines, name, tile, hand, rim):
+    """Render a Gog glyph tile at 8x and downscale to a crisp 32x32 cursor."""
+    s = 8
+    im = Image.new("RGBA", (32 * s, 32 * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    # chipped glyph tile with a painted rim
+    chip = [(1, 2), (4, 1), (30, 1), (31, 4), (31, 29), (29, 31), (3, 31), (1, 28)]
+    d.polygon([(x * s, y * s) for x, y in chip], fill=rim)
+    inner = [(3, 4), (5, 3), (28, 3), (29, 5), (29, 27), (27, 29), (5, 29), (3, 26)]
+    d.polygon([(x * s, y * s) for x, y in inner], fill=tile)
+    for kind, geo in shapes:
+        if kind == "rect":
+            d.rectangle([v * s for v in geo], fill=hand)
+        else:
+            d.polygon([(x * s, y * s) for x, y in geo], fill=hand)
+    for a, b in lines:
+        d.line([(a[0] * s, a[1] * s), (b[0] * s, b[1] * s)], fill=tile, width=int(1.2 * s))
+    im.resize((32, 32), Image.LANCZOS).save(OUT / f"{name}.png", optimize=True)
+    print(f"{name:14} 32x32 png")
+
+
 def load(name):
     return Image.open(SRC / name)
 
@@ -120,8 +158,10 @@ def main():
     glyph = trim(cut_white(load("OrksIcon.jpg")))
     save(fit(recolor(glyph, (242, 194, 0)), 240), "glyph_yellow")
     save(fit(recolor(glyph, (212, 22, 28)), 240), "glyph_red")
-    cursor(glyph, (242, 194, 0), "cursor")
-    cursor(glyph, (230, 30, 30), "cursor_hot")
+    # cursors: the "Gog" hand glyphs, redrawn
+    ink, yellow = (14, 12, 10, 255), (242, 194, 0, 255)
+    gog_cursor(GOG_POINT, GOG_POINT_LINES, "cursor", tile=ink, hand=yellow, rim=yellow)
+    gog_cursor(GOG_GRAB, GOG_GRAB_LINES, "cursor_hot", tile=yellow, hand=ink, rim=ink)
 
     save(fit(trim(cut_white(load("Kult_of_Speed_Symbol.jpg"))), 360), "kult_speed")
     sf = cut_white(load("Speed_Freeks_Icons.png"))
@@ -134,9 +174,6 @@ def main():
 
     # Grot for the hatches: head and shoulders, cut out
     grot = trim(cut_white(load("Gretchin2.jpg"), thresh=40))
-    save(fit(grot, 320), "grot_full")
-    head = grot.crop((0, 0, grot.width, int(grot.height * 0.55)))
-    save(fit(trim(head), 240), "grot_head")
     # square crop centred on his ugly mug, for peeking out of hatches
     w, h = grot.size
     save(fit(grot.crop((int(w * .38), 0, int(w * .98), int(w * .60))), 200), "grot_peek")

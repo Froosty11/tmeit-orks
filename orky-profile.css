@@ -19,8 +19,8 @@
 
 /* ---------- da deck ---------- */
 body,[data-slot=sidebar-wrapper]{background:#14110e}
-body{cursor:url("https://froosty11.github.io/tmeit-orks/img/cursor.png?v=c6206180") 4 4,auto}
-a,button,[role=button],summary,label{cursor:url("https://froosty11.github.io/tmeit-orks/img/cursor_hot.png?v=04589bc4") 4 4,pointer!important}
+body{cursor:url("https://froosty11.github.io/tmeit-orks/img/cursor.png?v=fb9d1851") 15 4,auto}
+a,button,[role=button],summary,label{cursor:url("https://froosty11.github.io/tmeit-orks/img/cursor_hot.png?v=41d8d499") 10 4,pointer!important}
 ::selection{background:var(--g);color:#000}
 [data-slot=sidebar-inset]{background:var(--deck)!important}
 [data-slot=sidebar-inset]>div:first-child,[data-slot=sidebar-inset]>header{position:relative;background:#0e0c0acc}
