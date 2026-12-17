@@ -1,0 +1,174 @@
+/* DA EVIL SUNZ PROFILE — WAAAGH!  Source + images: https://github.com/Froosty11/tmeit-orks */
+@import url("https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Permanent+Marker&display=swap");
+
+:root,html.dark{color-scheme:dark;
+--g:#8fcf2e;--gd:#3b5a14;--r:#c1121f;--rh:#ff2a2a;--y:#f2c200;--rust:#7a3e12;--ink:#0e0c0a;
+--background:#14110e;--foreground:#ece5d2;--card:#2c2a26;--card-foreground:#ece5d2;--popover:#2c2a26;--popover-foreground:#ece5d2;
+--primary:var(--r);--primary-foreground:#fff6e0;--secondary:var(--gd);--secondary-foreground:#f1ffd8;--muted:#1d1a16;--muted-foreground:#c4b99c;
+--accent:var(--gd);--accent-foreground:#f1ffd8;--border:#5a4a32;--input:#5a4a32;--ring:var(--y);--radius:2px;
+--sidebar:#191612;--sidebar-foreground:#ece5d2;--sidebar-accent:var(--gd);--sidebar-accent-foreground:#f1ffd8;--sidebar-border:#5a4a32;--sidebar-primary:var(--r);
+--fh:"Black Ops One",Impact,sans-serif;--fs:"Permanent Marker","Comic Sans MS",cursive;
+--frame:{{frame}};--hazard:{{hazard}};
+--deck:
+ radial-gradient(circle,#9a9284 0 2.3px,#000 3px,transparent 3.6px) 16px -94px/32px 220px,
+ linear-gradient(#000c 0 2px,#ffffff12 2px 3px,transparent 3px) 0 0/100% 220px,
+ linear-gradient(90deg,#000c 0 2px,#ffffff0d 2px 3px,transparent 3px) 0 0/340px 100%,
+ linear-gradient(160deg,#ffffff0a,transparent 40%,#0000004d),
+ {{rust}} 0 0/256px;
+}
+
+/* ---------- da deck ---------- */
+body,[data-slot=sidebar-wrapper]{background:#14110e}
+body{cursor:{{img:cursor}} 4 4,auto}
+a,button,[role=button],summary,label{cursor:{{img:cursor_hot}} 4 4,pointer!important}
+::selection{background:var(--g);color:#000}
+[data-slot=sidebar-inset]{background:var(--deck)!important}
+[data-slot=sidebar-inset]>div:first-child,[data-slot=sidebar-inset]>header{position:relative;background:#0e0c0acc}
+[data-slot=sidebar-inset]>div:first-child::after,[data-slot=sidebar-inset]>header::after{content:"";position:absolute;inset:auto 0 -12px;height:14px;background:var(--hazard) repeat-x 0 50%/auto 14px;z-index:5}
+[data-slot=sidebar-inner],[data-slot=sidebar] [data-sidebar=sidebar]{background:linear-gradient(#0e0c0acc,#0e0c0acc),var(--deck)!important}
+[data-slot=sidebar-container]{border-right:8px solid transparent!important;border-image:var(--hazard) 20 round!important}
+[data-slot=sidebar] a:hover,[data-slot=sidebar] button:hover{color:var(--g)!important}
+
+/* ---------- da big bolted plate ---------- */
+[data-profile=root]{position:relative;isolation:isolate;margin-top:18px;padding:28px 26px 34px;
+ background:linear-gradient(#100e0cb8,#100e0cb8),var(--deck);
+ border:22px solid transparent;border-image:var(--frame) 24 round;box-shadow:0 0 0 3px #000,0 20px 60px #000b}
+[data-profile=root]::after{content:"";position:absolute;right:10px;bottom:10px;width:220px;height:178px;z-index:-1;
+ background:{{img:glyph_yellow}} center/contain no-repeat;opacity:.07;transform:rotate(-10deg);pointer-events:none}
+
+/* Evil Sunz glyph bolted to da top-left corner of da plate */
+[data-profile=root]::before{content:"";position:absolute;top:-34px;left:-38px;width:128px;height:130px;z-index:4;pointer-events:none;
+ background:{{img:es_glyph}} center/contain no-repeat;transform:rotate(-12deg);
+ filter:drop-shadow(0 0 1px var(--y)) drop-shadow(0 0 1px var(--y)) drop-shadow(4px 5px 0 #000b)}
+@media(max-width:640px){[data-profile=root]::before{width:84px;height:86px;top:-26px;left:-26px}}
+
+/* ---------- header: avatar on a spinnin' Evil Sun ---------- */
+[data-profile=header]{position:relative;padding:22px 0 8px}
+[data-profile=avatar]{isolation:auto}
+[data-profile=avatar]::before{content:"";position:absolute;left:50%;top:50%;width:250%;height:250%;z-index:-1;
+ background:{{img:evil_sun}} center/contain no-repeat;transform:translate(-50%,-50%);
+ filter:drop-shadow(4px 6px 0 #000a);animation:sun 40s linear infinite;pointer-events:none}
+[data-profile=avatar]>div{background:#000!important;padding:5px!important;border-radius:4px!important;
+ outline:4px solid var(--y);outline-offset:-1px;box-shadow:6px 6px 0 var(--r),0 0 0 6px #000;transform:rotate(-3deg)}
+[data-profile=avatar] img,[data-profile=avatar] span{border-radius:2px!important}
+
+[data-profile=name]{font-family:var(--fh)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.02em;
+ color:var(--y);text-shadow:3px 3px 0 var(--r),6px 6px 0 #000;transform:rotate(-2deg);font-size:clamp(1.7rem,4.4vw,2.6rem)!important;line-height:1.05}
+/* shout bubble off da avatar */
+[data-profile=avatar]::after{content:"WAAAGH!";position:absolute;right:-58px;top:-14px;z-index:3;padding:6px 10px 8px;
+ font:400 17px/1 var(--fs);color:var(--rh);background:var(--y);border:3px solid #000;box-shadow:3px 3px 0 #000;
+ clip-path:polygon(0 8%,12% 0,30% 10%,48% 0,66% 9%,84% 0,100% 12%,94% 50%,100% 88%,80% 100%,62% 90%,40% 100%,22% 90%,4% 100%,8% 50%);
+ animation:shout 2.4s steps(1) infinite;pointer-events:none}
+[data-profile=membership]{font-size:0!important;background:var(--r)!important;border:2px solid #000!important;border-radius:0!important;
+ box-shadow:3px 3px 0 #000;height:auto!important;padding:3px 10px!important;transform:rotate(-2deg)}
+[data-profile=membership]::before{content:"WARBOSS";font:400 13px/1 var(--fh);letter-spacing:.08em;color:#fff6e0}
+
+/* da Evil Sunz boy charges in from da side */
+[data-profile=header]::after{content:"";position:absolute;pointer-events:none;background:{{img:boy}} bottom/contain no-repeat;
+ filter:drop-shadow(5px 6px 0 #000b);right:-8px;top:-34px;width:96px;height:122px;transform:rotate(6deg)}
+@media(min-width:1400px){[data-profile=header]::after{right:-215px;top:-10px;width:180px;height:228px;animation:charge 3s ease-in-out infinite}}
+
+/* ---------- buttons ---------- */
+[data-slot=button]{font-family:var(--fh)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.05em;border-radius:2px!important;transition-duration:.05s!important}
+[data-profile=actions] [data-slot=button],[data-slot=button].border-border,[data-slot=button][data-variant=outline]{
+ background:linear-gradient(#0008,#0008),var(--deck)!important;color:var(--y)!important;border:2px solid var(--rust)!important;box-shadow:3px 3px 0 #000}
+.bg-primary,[data-slot=button].bg-primary{background:{{flames}} repeat-x 0 100%/auto 60%,linear-gradient(var(--rh),var(--r) 55%,#7d0b14)!important;
+ color:#fff6e0!important;border:2px solid #000!important;box-shadow:3px 3px 0 #000;text-shadow:-1px -1px 0 #000,1px 1px 0 #000,2px 2px 0 #000}
+[data-slot=button]:hover{animation:shake .25s linear infinite}
+.bg-primary:hover{animation:shake .25s linear infinite,flame .5s linear infinite!important}
+[data-slot=button]:active{transform:translate(2px,2px)}
+:focus-visible{outline:3px dashed var(--y)!important;outline-offset:2px}
+
+/* ---------- sections are bolted plates wiv Speed Freek decals ---------- */
+[data-profile=section]{position:relative;padding:16px 18px 18px;background:linear-gradient(#0000004d,#0000004d),var(--deck);
+ border:14px solid transparent;border-image:var(--frame) 24 round;box-shadow:5px 5px 0 #000a}
+[data-profile=section-title]{display:flex;align-items:center;gap:10px;font-family:var(--fh)!important;font-weight:400!important;
+ font-size:1.3rem!important;text-transform:uppercase;letter-spacing:.04em;color:var(--g);text-shadow:2px 2px 0 #000,4px 4px 0 var(--rust)}
+[data-profile=section-title]::before{content:"";flex:none;width:34px;height:34px;background:{{img:decal_1}} center/contain no-repeat;
+ box-shadow:2px 2px 0 #000;transform:rotate(-6deg)}
+[data-profile=section]:nth-of-type(3n+2) [data-profile=section-title]::before{background-image:{{img:decal_2}};transform:rotate(5deg)}
+[data-profile=section]:nth-of-type(3n) [data-profile=section-title]::before{background-image:{{img:decal_3}}}
+[data-profile=section-header] [data-slot=button]{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--y)!important}
+
+/* photos: bolted-on snapshots */
+[data-profile=photo]{transition:transform .12s}
+[data-profile=photo] img,[data-profile=photo] button{border-radius:0!important}
+[data-profile=photo] button{border:4px solid #d9cfb4;box-shadow:4px 4px 0 #000;transform:rotate(-3deg)}
+[data-profile=photo]:nth-child(even) button{transform:rotate(3deg);border-color:var(--y)}
+[data-profile=photo]:hover{transform:translateY(-4px) scale(1.04);z-index:2}
+
+/* about: stencilled loot ledger */
+[data-profile=details]{row-gap:0!important}
+[data-profile=detail-label]{font-family:var(--fh);text-transform:uppercase;letter-spacing:.05em;color:var(--y)!important;font-size:.8rem}
+[data-profile=detail-label],[data-profile=detail-value]{padding:8px 0;border-bottom:1px dashed #f2c20033}
+[data-profile=detail-value] a{color:var(--g);text-decoration:underline wavy var(--r);text-underline-offset:4px}
+
+/* no shifts? da grot iz waitin' */
+[data-profile=shifts-empty]{display:flex;align-items:center;gap:16px;font-family:var(--fs);font-size:1rem!important;color:var(--g)!important}
+[data-profile=shifts-empty]::before{content:"";flex:none;width:92px;height:112px;background:{{img:grot_painting}} center/cover;
+ border:6px solid #3a352e;outline:2px solid #000;box-shadow:4px 4px 0 #000;transform:rotate(-4deg)}
+[data-profile=shifts-empty]::after{content:"Oi! Da grot sez: go grab a shift, ya lazy git!";font-size:.85rem;color:var(--muted-foreground)}
+[data-profile=shifts-empty]{flex-wrap:wrap}
+
+/* history: glyph-marked */
+[data-profile=history-item]{padding:6px 0;border-bottom:1px dashed #f2c20026}
+[data-profile=history-value]{font-family:var(--fh);font-weight:400!important;text-transform:uppercase;letter-spacing:.04em;color:var(--foreground)}
+[data-profile=history-value]::before{content:"";flex:none;display:inline-block;width:20px;height:16px;margin-right:6px;vertical-align:-2px;
+ background:{{img:glyph_red}} center/contain no-repeat}
+[data-profile=history-item]:first-child [data-profile=history-value]{color:var(--y)}
+
+/* ---------- hatches: grots pop out of da panel corners ---------- */
+[data-profile=section]::before,[data-profile=section]::after{content:"";position:absolute;right:-30px;bottom:-30px;width:68px;height:68px;
+ pointer-events:none;z-index:6;animation-duration:11s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+[data-profile=section]::before{border-radius:50%;filter:drop-shadow(3px 4px 0 #000a);
+ background:{{hatch_ring}} center/100% no-repeat,{{img:grot_peek}} 50% 80px/84% no-repeat,radial-gradient(#000 48%,#1d1915 70%);
+ animation-name:grot-peek}
+[data-profile=section]::after{background:{{hatch_door}} center/100% no-repeat;transform-origin:16% 50%;animation-name:hatch}
+[data-profile=section]:nth-of-type(2)::before,[data-profile=section]:nth-of-type(2)::after{animation-delay:-3.5s}
+[data-profile=section]:nth-of-type(3)::before,[data-profile=section]:nth-of-type(3)::after{animation-delay:-7s;animation-duration:13s}
+[data-profile=section]:nth-of-type(4)::before,[data-profile=section]:nth-of-type(4)::after{animation-delay:-9.5s;animation-duration:9s}
+@keyframes hatch{0%,52%{transform:perspective(220px) rotateY(0)}58%,84%{transform:perspective(220px) rotateY(-118deg)}
+ 60%{transform:perspective(220px) rotateY(-100deg)}90%,100%{transform:perspective(220px) rotateY(0)}}
+@keyframes grot-peek{0%,57%{background-position:center,50% 80px,center}62%{background-position:center,50% 8px,center}
+ 66%,69%{background-position:center,30% 8px,center}73%,76%{background-position:center,70% 8px,center}
+ 79%{background-position:center,50% 6px,center}83%,100%{background-position:center,50% 80px,center}}
+
+/* ---------- banners hangin' beside da plate on wide screens ---------- */
+@media(min-width:1400px){
+ [data-profile=page]{position:relative}
+ [data-profile=page]::before,[data-profile=page]::after{content:"";position:absolute;pointer-events:none;transform-origin:50% 0;
+  filter:drop-shadow(6px 8px 0 #000a);animation:sway 5s ease-in-out infinite}
+ [data-profile=page]::before{top:30px;left:calc(50% - 336px - 205px);width:160px;height:320px;background:{{img:banner_waagh}} top/contain no-repeat}
+ [data-profile=page]::after{top:330px;right:calc(50% - 336px - 205px);width:160px;height:226px;background:{{img:banner_es}} top/contain no-repeat;animation-delay:-2s}
+}
+@keyframes sway{50%{transform:rotate(2.5deg)}}
+
+/* ---------- footer: Kult of Speed + a warbike zoomin' past ---------- */
+[data-profile=footer]{position:relative;padding:22px 0 64px;overflow:hidden}
+[data-profile=qualification]{font-family:var(--fh);text-transform:uppercase;font-size:.75rem!important;letter-spacing:.05em}
+[data-profile=qualification][data-has=true]{color:var(--g)!important}
+[data-profile=webring]{position:relative;padding-top:86px!important}
+[data-profile=webring]::before{content:"";position:absolute;top:0;left:50%;width:150px;height:81px;transform:translateX(-50%) rotate(-4deg);
+ background:{{img:kult_speed}} center/contain no-repeat;filter:drop-shadow(0 0 1px var(--y)) drop-shadow(0 0 1px var(--y)) drop-shadow(3px 3px 0 #000)}
+[data-profile=webring-title]{font-family:var(--fh);color:var(--y)}
+[data-profile=webring-name]{color:var(--g)}
+[data-profile=footer]::after{content:"";position:absolute;bottom:4px;left:0;width:150px;height:80px;
+ background:{{img:bike}} center/contain no-repeat;filter:drop-shadow(3px 4px 0 #000a);animation:zoom 7s linear infinite}
+[data-profile=footer]::before{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--hazard) repeat-x 0 50%/auto 10px}
+
+/* ---------- popups ---------- */
+[aria-label="Count your patches"]>div,.fixed.border-primary,[data-slot=sheet-content],[data-slot=dialog-content],[data-slot=popover-content],[data-slot=dropdown-menu-content]{
+ background:linear-gradient(#000a,#000a),var(--deck)!important;border:14px solid transparent!important;border-image:var(--frame) 24 round!important;border-radius:0!important}
+#profile-css{font-family:ui-monospace,Menlo,monospace!important;background:#0b0a08!important;color:#d7ffb0!important;border-radius:0!important}
+input:not(#profile-css),[data-slot=input]{background:#15120e!important;border:2px solid var(--rust)!important;border-radius:0!important;color:var(--y)!important}
+[data-sonner-toast]{background:var(--y)!important;color:#000!important;border:3px solid #000!important;border-radius:0!important;font-family:var(--fs)}
+
+html{scrollbar-color:var(--g) #15120e}
+
+@keyframes sun{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes shout{0%,85%{transform:rotate(-6deg) scale(1)}90%{transform:rotate(-2deg) scale(1.25)}95%{transform:rotate(-9deg) scale(1.1)}}
+@keyframes shake{25%{transform:translate(-1px,1px) rotate(-1deg)}50%{transform:translate(1px,-1px) rotate(1deg)}75%{transform:translate(-1px,-1px)}}
+@keyframes flame{to{background-position:-160px 100%,0 0}}
+@keyframes charge{50%{transform:translate(-8px,-6px) rotate(-3deg)}}
+@keyframes zoom{0%{transform:translateX(-170px)}55%,100%{transform:translateX(calc(100vw + 40px))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
