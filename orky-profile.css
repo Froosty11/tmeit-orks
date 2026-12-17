@@ -201,13 +201,13 @@ a:active,button:active,[role=button]:active{cursor:url("https://froosty11.github
  filter:drop-shadow(0 6px 3px #0008)}
 [data-profile=footer]::before{width:340px;height:221px;--end-x:calc(50% - 460px);--end-y:14px;
  background:url("https://froosty11.github.io/tmeit-orks/img/px_battlewagon.webp?v=a5e4662c") center/contain no-repeat;animation:approach 12s cubic-bezier(.55,0,.85,.6) infinite,judder .28s steps(2) infinite}
-[data-profile=footer]::after{width:230px;height:157px;--end-x:calc(50% - 430px);--end-y:34px;
+[data-profile=footer]::after{width:140px;height:96px;--end-x:calc(50% - 430px);--end-y:34px;
  background:url("https://froosty11.github.io/tmeit-orks/img/px_warbike1.webp?v=1665bce8") center/contain no-repeat;animation:approach 6s cubic-bezier(.55,0,.85,.6) -2.5s infinite,judder .2s steps(2) infinite}
-[data-profile=qualifications]::before{width:220px;height:171px;--end-x:calc(50% - 440px);--end-y:18px;
+[data-profile=qualifications]::before{width:132px;height:103px;--end-x:calc(50% - 440px);--end-y:18px;
  background:url("https://froosty11.github.io/tmeit-orks/img/px_warbike2.webp?v=e2b9e5f4") center/contain no-repeat;animation:approach 6.8s cubic-bezier(.55,0,.85,.6) -5s infinite,judder .22s steps(2) infinite}
-[data-profile=qualifications]::after{width:200px;height:137px;--end-x:calc(50% - 420px);--end-y:42px;
+[data-profile=qualifications]::after{width:122px;height:84px;--end-x:calc(50% - 420px);--end-y:42px;
  background:url("https://froosty11.github.io/tmeit-orks/img/px_warbike2.webp?v=e2b9e5f4") center/contain no-repeat;animation:approach 5.6s cubic-bezier(.55,0,.85,.6) -1s infinite,judder .19s steps(2) infinite}
-[data-profile=webring-title]::after{width:210px;height:143px;--end-x:calc(50% - 450px);--end-y:26px;
+[data-profile=webring-title]::after{width:128px;height:87px;--end-x:calc(50% - 450px);--end-y:26px;
  background:url("https://froosty11.github.io/tmeit-orks/img/px_warbike1.webp?v=1665bce8") center/contain no-repeat;animation:approach 7.4s cubic-bezier(.55,0,.85,.6) -6.5s infinite,judder .21s steps(2) infinite}
 /* da Stompa loomin' in da haze on da horizon */
 [data-profile=webring]::before{left:4%;bottom:124px;width:150px;height:124px;image-rendering:auto;z-index:1;
