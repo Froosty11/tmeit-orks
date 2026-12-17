@@ -198,19 +198,19 @@ a:active,button:active,[role=button]:active{cursor:{{img:cursor_grab}} 16 8,grab
 [data-profile=footer]::before,[data-profile=footer]::after,[data-profile=qualifications]::before,[data-profile=qualifications]::after{
  left:50%;bottom:128px;transform-origin:50% 100%;opacity:0;filter:drop-shadow(0 6px 3px #0008)}
 [data-profile=footer]::before{width:340px;height:221px;--end-x:42%;image-rendering:auto;
- background:{{img:px_battlewagon}} center/contain no-repeat;animation:charge 12s cubic-bezier(.62,0,.9,.55) infinite,judder .28s steps(2) infinite}
+ background:{{img:px_battlewagon}} center/contain no-repeat;animation:approach 12s cubic-bezier(.62,0,.9,.55) infinite,judder .28s steps(2) infinite}
 [data-profile=footer]::after{width:150px;height:137px;--end-x:80%;
- background:{{img:px_wazdakka}} center/contain no-repeat;animation:charge 6s cubic-bezier(.62,0,.9,.55) -2.5s infinite,judder .18s steps(2) infinite}
+ background:{{img:px_wazdakka}} center/contain no-repeat;animation:approach 6s cubic-bezier(.62,0,.9,.55) -2.5s infinite,judder .18s steps(2) infinite}
 [data-profile=qualifications]::before{width:128px;height:110px;--end-x:18%;
- background:{{img:px_warbiker_a}} center/contain no-repeat;animation:charge 5.5s cubic-bezier(.62,0,.9,.55) -4s infinite,judder .2s steps(2) infinite}
+ background:{{img:px_warbiker_a}} center/contain no-repeat;animation:approach 5.5s cubic-bezier(.62,0,.9,.55) -4s infinite,judder .2s steps(2) infinite}
 [data-profile=qualifications]::after{width:128px;height:99px;--end-x:64%;
- background:{{img:px_warbiker_b}} center/contain no-repeat;animation:charge 7s cubic-bezier(.62,0,.9,.55) -6s infinite,judder .22s steps(2) infinite}
+ background:{{img:px_warbiker_b}} center/contain no-repeat;animation:approach 7s cubic-bezier(.62,0,.9,.55) -6s infinite,judder .22s steps(2) infinite}
 /* da Stompa loomin' in da haze on da horizon */
 [data-profile=webring]::before{left:5%;bottom:126px;width:110px;height:88px;image-rendering:auto;z-index:1;
  background:{{img:px_stompa}} center bottom/contain no-repeat;filter:sepia(.45) saturate(.8) brightness(.72) contrast(.85);opacity:.9;
  animation:stomp 2.4s steps(2) infinite}
 [data-profile=webring]::after{content:"pixel art: SteelJoe";right:6px;bottom:4px;z-index:9;font:400 10px/1 var(--fs);color:#f6d487;opacity:.75;text-shadow:1px 1px 0 #000}
-@keyframes charge{
+@keyframes approach{
  0%{left:50%;bottom:128px;transform:translateX(-50%) scale(.05);opacity:0;z-index:1}
  5%{opacity:1}
  55%{z-index:3}
