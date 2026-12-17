@@ -165,31 +165,26 @@ def ork_hand_cursor(name, pose, cuff, sparks=False):
 
 def remove_left_head(frame):
     """warbike_2 has two orks' heads side by side; erase the left (goggled) one in each frame.
-    The head bobs, so find its green face per frame, cut above/around it, then re-ink the cut edge."""
+    The head bobs, so find its green face per frame and cut a rounded, head-shaped hole around it
+    (an ellipse), then re-ink the new edge."""
     px = frame.load()
     face_bottom = 118
     for y in range(90, 140):
         if any(px[x, y][3] and px[x, y][1] > px[x, y][0] + 25 and px[x, y][1] > 90 for x in range(158, 202)):
             face_bottom = y
-    cut = [(x, y) for x in range(136, 207) for y in range(44, face_bottom + 3)]
+    cx, cy = 170, (44 + face_bottom) / 2
+    rx, ry = 37, (face_bottom - 44) / 2 + 6
+    cut = [(x, y) for x in range(130, 210) for y in range(38, face_bottom + 3)
+           if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1]
     for x, y in cut:
         px[x, y] = (0, 0, 0, 0)
     ink = (26, 18, 20, 255)
+    cs = set(cut)
     for x, y in cut:   # 1px outline where the remaining art meets the cut
         for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-            if 0 <= nx < frame.width and 0 <= ny < frame.height and px[nx, ny][3] and (nx, ny) not in cut_set(cut):
+            if 0 <= nx < frame.width and 0 <= ny < frame.height and px[nx, ny][3] and (nx, ny) not in cs:
                 px[nx, ny] = ink
     return frame
-
-
-_CUT = {}
-
-
-def cut_set(cut):
-    key = (cut[0], cut[-1])
-    if key not in _CUT:
-        _CUT[key] = set(cut)
-    return _CUT[key]
 
 
 # ---------------------------------------------------------------------------

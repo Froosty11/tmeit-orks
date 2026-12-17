@@ -204,9 +204,9 @@ a:active,button:active,[role=button]:active{cursor:url("https://froosty11.github
 [data-profile=footer]::after{width:230px;height:157px;--end-x:calc(50% - 330px);--end-y:30px;
  background:url("https://froosty11.github.io/tmeit-orks/img/px_warbike1.webp?v=1665bce8") center/contain no-repeat;animation:approach 6s cubic-bezier(.55,0,.85,.6) -2.5s infinite,judder .2s steps(2) infinite}
 [data-profile=qualifications]::before{width:220px;height:171px;--end-x:calc(50% - 250px);--end-y:-40px;
- background:url("https://froosty11.github.io/tmeit-orks/img/px_warbike2.webp?v=4ab20546") center/contain no-repeat;animation:approach 6.8s cubic-bezier(.55,0,.85,.6) -5s infinite,judder .22s steps(2) infinite}
+ background:url("https://froosty11.github.io/tmeit-orks/img/px_warbike2.webp?v=7ad8ca20") center/contain no-repeat;animation:approach 6.8s cubic-bezier(.55,0,.85,.6) -5s infinite,judder .22s steps(2) infinite}
 [data-profile=qualifications]::after{width:200px;height:137px;--end-x:calc(50% - 360px);--end-y:60px;
- background:url("https://froosty11.github.io/tmeit-orks/img/px_warbike2.webp?v=4ab20546") center/contain no-repeat;animation:approach 5.6s cubic-bezier(.55,0,.85,.6) -1s infinite,judder .19s steps(2) infinite}
+ background:url("https://froosty11.github.io/tmeit-orks/img/px_warbike2.webp?v=7ad8ca20") center/contain no-repeat;animation:approach 5.6s cubic-bezier(.55,0,.85,.6) -1s infinite,judder .19s steps(2) infinite}
 [data-profile=webring-title]::after{width:210px;height:143px;--end-x:calc(50% - 280px);--end-y:10px;
  background:url("https://froosty11.github.io/tmeit-orks/img/px_warbike1.webp?v=1665bce8") center/contain no-repeat;animation:approach 7.4s cubic-bezier(.55,0,.85,.6) -6.5s infinite,judder .21s steps(2) infinite}
 /* da Stompa loomin' in da haze on da horizon */
