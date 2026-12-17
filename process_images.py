@@ -106,41 +106,62 @@ def cursor(glyph, rgb, name):
     print(f"{name:14} 32x32 png")
 
 
-# "Gog" glyph hands, redrawn on a 32-unit grid (rects/polygons in grid units)
-GOG_POINT = [  # index finger pointing up, other fingers curled
-    ("rect", (13, 4, 17, 17)),                       # pointing finger
-    ("rect", (17.8, 11, 20.4, 17)), ("rect", (21.2, 12, 23.8, 17)), ("rect", (24.6, 13.5, 26.6, 17)),  # knuckles
-    ("poly", [(8, 13), (12, 15), (12.6, 19), (8.5, 17)]),  # thumb
-    ("poly", [(11, 17.8), (26.6, 17.8), (26.6, 23), (23.5, 27), (14, 27), (11, 23.5)]),  # palm
-]
-GOG_POINT_LINES = []
-GOG_GRAB = [  # fist with finger up and thumb jutting out (the second Gog tile)
-    ("rect", (8, 4, 12, 13)),                        # finger up
-    ("rect", (8, 13.8, 21, 17)), ("rect", (8, 17.8, 21, 21)), ("rect", (8, 21.8, 21, 25)),  # curled fingers
-    ("poly", [(8, 25), (21, 25), (19, 28), (10, 28)]),
-    ("poly", [(21, 14), (27, 15), (27, 19), (21, 19)]),  # thumb
-]
-GOG_GRAB_LINES = []
+SKIN, SHADE, CREASE, INK_RGB = (122, 166, 58), (84, 122, 36), (52, 80, 22), (14, 12, 10)
 
 
-def gog_cursor(shapes, lines, name, tile, hand, rim):
-    """Render a Gog glyph tile at 8x and downscale to a crisp 32x32 cursor."""
+def ork_hand_cursor(name, pose, cuff, sparks=False):
+    """32x32 cursor: green ork hand drawn at 8x, black outline, downscaled for crisp edges."""
     s = 8
-    im = Image.new("RGBA", (32 * s, 32 * s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    # chipped glyph tile with a painted rim
-    chip = [(1, 2), (4, 1), (30, 1), (31, 4), (31, 29), (29, 31), (3, 31), (1, 28)]
-    d.polygon([(x * s, y * s) for x, y in chip], fill=rim)
-    inner = [(3, 4), (5, 3), (28, 3), (29, 5), (29, 27), (27, 29), (5, 29), (3, 26)]
-    d.polygon([(x * s, y * s) for x, y in inner], fill=tile)
-    for kind, geo in shapes:
-        if kind == "rect":
-            d.rectangle([v * s for v in geo], fill=hand)
-        else:
-            d.polygon([(x * s, y * s) for x, y in geo], fill=hand)
-    for a, b in lines:
-        d.line([(a[0] * s, a[1] * s), (b[0] * s, b[1] * s)], fill=tile, width=int(1.2 * s))
-    im.resize((32, 32), Image.LANCZOS).save(OUT / f"{name}.png", optimize=True)
+    R = lambda x0, y0, x1, y1: [x0 * s, y0 * s, x1 * s, y1 * s]
+    P = lambda pts: [(x * s, y * s) for x, y in pts]
+    shape = Image.new("L", (32 * s, 32 * s), 0)   # silhouette, for the outline
+    color = Image.new("RGBA", (32 * s, 32 * s), (0, 0, 0, 0))
+    ds, dc = ImageDraw.Draw(shape), ImageDraw.Draw(color)
+
+    def blob(kind, geo, fill, r=1.6):
+        for d, f in ((ds, 255), (dc, fill)):
+            if kind == "rect":
+                d.rounded_rectangle(R(*geo), radius=r * s, fill=f)
+            else:
+                d.polygon(P(geo), fill=f)
+
+    if pose == "point":
+        blob("rect", (10.5, 1.5, 15.5, 16), SKIN, 2.4)                                   # pointing finger
+        for x0, y0, x1 in ((15.2, 9.5, 19.4), (19, 10.5, 23.2), (22.8, 12, 26.6)):       # curled fingers
+            blob("rect", (x0, y0, x1, 17), SKIN, 1.8)
+        blob("poly", [(4.5, 13), (10.8, 15), (11, 20.5), (6, 18.5)], SKIN)               # thumb
+        blob("poly", [(8.5, 16), (26.6, 16), (26.6, 22), (23, 26.5), (13, 26.5), (9, 22.5)], SKIN)  # back of hand
+        dc.polygon(P([(18, 21), (26.6, 19), (26.6, 22), (23, 26.5), (16, 26.5)]), fill=SHADE)
+        for x in (15.2, 19, 22.8):
+            dc.line(P([(x, 12.5), (x, 17)]), fill=CREASE, width=int(1.1 * s))
+        dc.line(P([(11.5, 13.5), (14, 13.5)]), fill=CREASE, width=int(0.9 * s))          # knuckle crease
+        dc.line(P([(10.6, 4.5), (10.6, 11)]), fill=(170, 210, 100), width=int(0.9 * s))  # highlight
+        cuff_box = (12, 25.6, 24.5, 30.5)
+    else:  # fist
+        for x0 in (7.5, 11.6, 15.7, 19.8):
+            blob("rect", (x0, 7.5, x0 + 4.6, 15), SKIN, 2)
+        blob("rect", (7, 11, 25, 25.5), SKIN, 3)
+        blob("rect", (8.5, 15.5, 20.5, 20), (142, 186, 74), 2)                           # thumb across
+        dc.polygon(P([(14, 21), (25, 18), (25, 25.5), (14, 25.5)]), fill=SHADE)
+        for x in (11.8, 15.9, 20):
+            dc.line(P([(x, 8.5), (x, 13.5)]), fill=CREASE, width=int(1.1 * s))
+        cuff_box = (11, 24.8, 23.5, 30)
+
+    blob("rect", cuff_box, cuff, 1)
+    x0, y0, x1, y1 = cuff_box
+    for bx in (x0 + 2, x1 - 2):
+        dc.ellipse(R(bx - 0.9, (y0 + y1) / 2 - 0.9, bx + 0.9, (y0 + y1) / 2 + 0.9), fill=(216, 210, 196))
+    if sparks:
+        for a, b in [((9.2, 2.6), (5.2, 0.6)), ((9, 5.6), (4.4, 6.2)), ((16.6, 2.4), (20.4, 0.4))]:
+            for d, f, w in ((ds, 255, 2.6), (dc, (255, 224, 102), 1.2)):
+                d.line(P([a, b]), fill=f, width=int(w * s))
+
+    outline = shape.filter(ImageFilter.MaxFilter(2 * s + 1))   # ~1px black outline at 32px
+    out = Image.new("RGBA", shape.size, INK_RGB + (0,))
+    out.putalpha(outline)
+    out.alpha_composite(color)
+    out.resize((32, 32), Image.LANCZOS).save(OUT / f"{name}.png", optimize=True)
+    out.resize((128, 128), Image.LANCZOS).save(ROOT / f".preview_{name}.png")
     print(f"{name:14} 32x32 png")
 
 
@@ -160,10 +181,10 @@ def main():
     glyph = trim(cut_white(load("OrksIcon.jpg")))
     save(fit(recolor(glyph, (242, 194, 0)), 240), "glyph_yellow")
     save(fit(recolor(glyph, (212, 22, 28)), 240), "glyph_red")
-    # cursors: the "Gog" hand glyphs, redrawn
-    ink, yellow = (14, 12, 10, 255), (242, 194, 0, 255)
-    gog_cursor(GOG_POINT, GOG_POINT_LINES, "cursor", tile=ink, hand=yellow, rim=yellow)
-    gog_cursor(GOG_GRAB, GOG_GRAB_LINES, "cursor_hot", tile=yellow, hand=ink, rim=ink)
+    # cursors: a green ork hand (point / point + sparks over links / fist while clicking)
+    ork_hand_cursor("cursor", "point", cuff=(140, 136, 128))
+    ork_hand_cursor("cursor_hot", "point", cuff=(193, 18, 31), sparks=True)
+    ork_hand_cursor("cursor_grab", "fist", cuff=(193, 18, 31))
 
     save(fit(trim(cut_white(load("Kult_of_Speed_Symbol.jpg"))), 360), "kult_speed")
     sf = cut_white(load("Speed_Freeks_Icons.png"))

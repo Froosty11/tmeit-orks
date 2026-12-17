@@ -19,8 +19,9 @@
 
 /* ---------- da deck ---------- */
 body,[data-slot=sidebar-wrapper]{background:#14110e}
-body{cursor:{{img:cursor}} 15 4,auto}
-a,button,[role=button],summary,label{cursor:{{img:cursor_hot}} 10 4,pointer!important}
+body{cursor:{{img:cursor}} 13 2,auto}
+a,button,[role=button],summary,label{cursor:{{img:cursor_hot}} 13 2,pointer!important}
+a:active,button:active,[role=button]:active{cursor:{{img:cursor_grab}} 16 8,grabbing!important}
 ::selection{background:var(--g);color:#000}
 [data-slot=sidebar-inset]{background:var(--deck)!important}
 [data-slot=sidebar-inset]>div:first-child,[data-slot=sidebar-inset]>header{position:relative;background:#0e0c0acc}
