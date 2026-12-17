@@ -154,7 +154,7 @@ a:active,button:active,[role=button]:active{cursor:{{img:cursor_grab}} 16 8,grab
 
 /* ---------- cables strung between da panels ---------- */
 [data-profile=section-header]::after{content:"";position:absolute;pointer-events:none;z-index:7;filter:drop-shadow(3px 4px 0 #0008)}
-[data-profile=section]:nth-of-type(1) [data-profile=section-header]::after{top:-44px;right:22%;width:60px;height:93px;
+[data-profile=section]:nth-of-type(1) [data-profile=section-header]::after{top:-44px;left:50%;width:60px;height:93px;
  background:{{cable_plug}} top/contain no-repeat;transform-origin:20px 0;animation:dangle 4s ease-in-out infinite}
 [data-profile=section]:nth-of-type(2) [data-profile=section-header]::after{top:-66px;left:8%;width:124px;height:66px;background:{{cables_a}} center/contain no-repeat}
 [data-profile=section]:nth-of-type(3) [data-profile=section-header]::after{top:-66px;right:12%;width:130px;height:66px;background:{{cables_b}} center/contain no-repeat}
