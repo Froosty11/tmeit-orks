@@ -43,7 +43,7 @@
 
 [data-profile="root"] {
   position: relative; container-type: inline-size;
-  max-width: 1100px !important; width: 100%; margin: 0 auto; padding: 650px 20px 0; box-sizing: border-box;
+  max-width: 1100px !important; width: 100%; margin: 0 auto; padding: 690px 20px 0; box-sizing: border-box;
   --c: 648px;   /* start facing away from Earth */
   --fired: 0;
   /* keep the last heading when the pointer leaves, and never un-fire */
@@ -56,9 +56,9 @@
 /* the four layers, all lined up on the same world position */
 [data-profile="root"]::before, [data-profile="root"]::after,
 [data-profile="header"]::before, [data-profile="header"]::after {
-  content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 620px; pointer-events: none;
+  content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 660px; pointer-events: none;
   background-repeat: repeat-x; background-size: 3585px 1000px;
-  background-position: calc(50cqw - var(--c)) -300px;
+  background-position: calc(50cqw + 20px - var(--c)) -300px;
   animation: moon-shake 2.6s .32s ease-in-out infinite;
 }
 /* 1: sky, stars, Earth and the ground (Apollo 17 panorama) */
@@ -67,7 +67,7 @@
 [data-profile="header"]::before {
   z-index: 1; background-image: url("https://froosty11.github.io/tmeit-orks/benis/img/cracks.svg?v=1");
   --rr: calc(var(--fired) * 2000px); transition: --rr 2.6s .32s cubic-bezier(.2,.8,.3,1);
-  --hx: calc(50cqw - var(--c) + 2525px);
+  --hx: calc(50cqw + 20px - var(--c) + 2525px);
   -webkit-mask-image: radial-gradient(circle at calc(var(--hx) - 3585px) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at var(--hx) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at calc(var(--hx) + 3585px) 600px, #000 var(--rr), #0000 var(--rr));
   mask-image: radial-gradient(circle at calc(var(--hx) - 3585px) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at var(--hx) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at calc(var(--hx) + 3585px) 600px, #000 var(--rr), #0000 var(--rr));
 }
@@ -82,7 +82,7 @@
   z-index: 3;
   background-image: radial-gradient(ellipse 78% 88% at 50% 50%, #0000 58%, #00000099 86%, #000 100%), url("https://froosty11.github.io/tmeit-orks/benis/img/cutouts.png?v=1");
   background-size: 100% 100%, 3585px 1000px; background-repeat: no-repeat, repeat-x;
-  background-position: 0 0, calc(50cqw - var(--c)) -300px;
+  background-position: 0 0, calc(50cqw + 20px - var(--c)) -300px;
 }
 @keyframes moon-shake {
   0%, 50%, 100% { translate: 0 0; }
@@ -102,9 +102,9 @@
 }
 [data-profile="name"]::before { content: "EVA-1 · TAURUS–LITTROW · CDR: YOU"; top: 18px; left: 24px; }
 [data-profile="badges"]::before { content: "HDG 065° · O₂ 94% · SUIT 3.8 PSI"; top: 18px; right: 24px; }
-[data-profile="identity"]::before { content: "Move the pointer across the view to look around. Something is behind you."; top: 584px; left: 24px; color: #c9d0da; white-space: normal; max-width: 52%; }
+[data-profile="identity"]::before { content: "Move the pointer across the view to look around. Something is behind you."; top: 624px; left: 24px; color: #c9d0da; white-space: normal; max-width: 52%; }
 [data-profile="identity"]::after, [data-profile="actions"]::before {
-  top: 584px; right: 24px; font-weight: 700; letter-spacing: .08em; color: #ff8a7a;
+  top: 624px; right: 24px; font-weight: 700; letter-spacing: .08em; color: #ff8a7a;
   animation: moon-blink 1s steps(2) infinite;
 }
 [data-profile="identity"]::after { content: "CAPCOM: LOOK BEHIND YOU"; opacity: calc(1 - var(--fired)); }
@@ -122,7 +122,7 @@
   [data-profile="detail-label"]:nth-of-type(3), [data-profile="detail-label"]:nth-of-type(4),
   [data-profile="history-item"]:nth-child(1), [data-profile="history-item"]:nth-child(2),
   [data-profile="badges"])::after {
-  content: ""; position: absolute; top: 0; height: 620px; width: calc(100% / 12); z-index: 6;
+  content: ""; position: absolute; top: 0; height: 660px; width: calc(100% / 12); z-index: 6;
   pointer-events: auto; cursor: crosshair; background: none; border: 0;
 }
 [data-profile="name"]::after { left: 0; }
@@ -181,7 +181,7 @@
   padding: 26px 30px !important; background: var(--panel); border: 1px solid var(--line); border-top: 6px solid var(--red);
   border-radius: 0 !important;
 }
-[data-profile="avatar"] { border-radius: 50% !important; box-shadow: 0 0 0 6px var(--ink), 0 0 0 9px var(--gold), 0 12px 30px #000a; }
+[data-profile="avatar"] { border-radius: 16px !important; box-shadow: 0 0 0 6px var(--ink), 0 0 0 9px var(--gold), 0 12px 30px #000a; }
 /* the mission patch, stitched onto the avatar */
 [data-profile="avatar"]::after {
   content: ""; position: absolute; right: -26px; bottom: -18px; width: 78px; height: 78px; z-index: 2; pointer-events: none;
@@ -205,6 +205,7 @@
 /* ---------- sections ---------- */
 
 [data-profile="section"] {
+  padding: 22px 26px !important;
   background: var(--panel) !important; border: 1px solid var(--line) !important; border-radius: 0 !important; color: var(--ink);
 }
 [data-profile="section-title"] {
@@ -220,7 +221,7 @@
 /* About: a flight data file checklist page */
 [data-profile="section"]:has([data-profile="details"]) {
   background: var(--paper) !important; color: #1d1d1b !important; border: 0 !important;
-  box-shadow: 0 12px 30px #000a; padding-left: 52px !important;
+  box-shadow: 0 12px 30px #000a; padding-left: 58px !important;
   background-image: radial-gradient(circle at 24px 40px, #0b0d10 7px, #0000 8px), radial-gradient(circle at 24px calc(100% - 40px), #0b0d10 7px, #0000 8px) !important;
 }
 [data-profile="section"]:has([data-profile="details"]) [data-profile="section-header"] { border-bottom: 2px solid #1d1d1b; padding-bottom: 6px; }
