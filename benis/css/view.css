@@ -1,0 +1,120 @@
+@import url("https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&family=Courier+Prime:wght@400;700&family=VT323&display=swap");
+
+/* ============================================================
+   BENIS · EARTH TO LUNA
+   You are an astronaut on the Moon. Benis is asleep on Earth, behind you.
+   Move the pointer across the view to turn round. When Earth comes into
+   view, Benis wakes up and the rod goes through the Moon. It fires once.
+
+   How it works (no scripts on profile pages):
+   - The view is four stacked layers drawn by pseudo-elements of existing
+     profile elements, each showing the same 3585x1000 "world" repeated
+     sideways, so the view wraps a full 360 degrees. Turning slides the
+     layers with transform, which the GPU does without repainting.
+   - 36 invisible strips over the view (the ::after of profile elements
+     further down the page) are the "mouse". Hovering a strip sets --c,
+     the world x at the centre of the view: one strip per 10 degrees.
+   - --fired latches: it switches on instantly and switches off only after
+     a delay of about eleven days, so the strike happens once per visit.
+   Built by benis/build_css.py from benis/css/. Images:
+   froosty11.github.io/tmeit-orks/benis (NASA photos, public domain).
+   ============================================================ */
+
+@property --c { syntax: "<length>"; inherits: true; initial-value: 648px; }
+@property --fired { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --rv { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --rr { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+[data-profile="page"] {
+  --ink: #e9e6dd; --dim: #aab1bd; --panel: #15181d; --line: #2a2e35;
+  --paper: #ece4d0; --red: #c8102e; --blue: #1f3a7a; --gold: #d9b44a;
+  background: #0b0d10; color: var(--ink);
+  font-family: "Jost", "Futura", system-ui, sans-serif;
+  padding: 0 0 48px; border-radius: 10px; overflow: hidden;
+}
+
+/* air-to-ground loop, above the view */
+[data-profile="page"]::before {
+  content: "CAPCOM: GOOD MORNING, BENIS  ···  TRANQUILITY BASE HERE. THE EAGLE HAS LANDED  ···  HOUSTON, WE'VE HAD A PROBLEM";
+  display: block; padding: 4px 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: #0d1410; border-bottom: 1px solid #1f2a22;
+  font: 22px/1.3 "VT323", monospace; letter-spacing: .06em; color: #9cf29c; text-shadow: 0 0 6px #39ff6a55;
+}
+
+/* ---------- the view ---------- */
+
+[data-profile="root"] {
+  position: relative; container-type: inline-size; overflow: clip;
+  max-width: 1100px !important; width: 100%; margin: 0 auto; padding: 690px 20px 0; box-sizing: border-box;
+  --c: 648px;   /* start facing away from Earth */
+  --fired: 0;
+  /* keep the last heading when the pointer leaves, and never un-fire */
+  transition: --c 0s 999999s, --fired 0s 999999s;
+}
+[data-profile="root"] :is([data-profile="header"], [data-profile="identity"], [data-profile="badges"],
+  [data-profile="actions"], [data-profile="section"], [data-profile="section-header"],
+  [data-profile="details"], [data-profile="history"], [data-profile="history-item"],
+  [data-profile="footer"], [data-profile="webring"]) { position: static !important; }
+
+/* the four layers. Each is the view's width plus one full turn, with the world
+   lined up so that sliding it by -1144px - --c puts world x = --c mid-view. */
+[data-profile="root"]::before, [data-profile="root"]::after,
+[data-profile="header"]::before, [data-profile="header"]::after {
+  content: ""; position: absolute; top: 0; left: 0; width: calc(100% + 3600px); height: 660px; pointer-events: none;
+  background-repeat: repeat-x; background-size: 3585px 1000px;
+  background-position: calc(50cqw + 1164px) -300px;
+  transform: translateX(calc(-1144px - var(--c)));
+  transition: transform .5s cubic-bezier(.2,.7,.3,1);
+  will-change: transform;
+  animation: moon-shake 2.6s .32s ease-in-out infinite;
+}
+/* 1: sky, stars, Earth and the ground (Apollo 17 panorama) */
+[data-profile="root"]::before { z-index: 0; background-image: url("https://froosty11.github.io/tmeit-orks/benis/img/world.jpg?v=1"); background-color: #000; }
+/* 2: crater and cracks, spreading out from the strike (two copies of the strike sit in each layer) */
+[data-profile="header"]::before {
+  z-index: 1; background-image: url("https://froosty11.github.io/tmeit-orks/benis/img/cracks.svg?v=1");
+  --rr: calc(var(--fired) * 2000px); transition: transform .5s cubic-bezier(.2,.7,.3,1), --rr 2.6s .32s cubic-bezier(.2,.8,.3,1);
+  -webkit-mask-image: radial-gradient(circle at calc(50cqw + 104px) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at calc(50cqw + 3689px) 600px, #000 var(--rr), #0000 var(--rr));
+  mask-image: radial-gradient(circle at calc(50cqw + 104px) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at calc(50cqw + 3689px) 600px, #000 var(--rr), #0000 var(--rr));
+}
+/* 3: the rod from Earth, shooting down from the top when Benis wakes up */
+[data-profile="header"]::after {
+  z-index: 2; background-image: url("https://froosty11.github.io/tmeit-orks/benis/img/rod.svg?v=1");
+  --rv: calc(var(--fired) * 100%); transition: transform .5s cubic-bezier(.2,.7,.3,1), --rv .32s cubic-bezier(.55,0,1,.45);
+  clip-path: inset(0 0 calc(100% - var(--rv)) 0);
+}
+/* 4: the astronaut and rover, on top of the cracks */
+[data-profile="root"]::after { z-index: 3; background-image: url("https://froosty11.github.io/tmeit-orks/benis/img/cutouts.png?v=1"); }
+/* the helmet visor, which doesn't turn */
+[data-profile="webring"]::before {
+  content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 660px; z-index: 4; pointer-events: none;
+  background: radial-gradient(ellipse 78% 88% at 50% 50%, #0000 58%, #00000099 86%, #000 100%);
+}
+@keyframes moon-shake {
+  0%, 50%, 100% { translate: 0 0; }
+  8%  { translate: calc(var(--fired) * -4px) calc(var(--fired) * 2px); }
+  16% { translate: calc(var(--fired) * 4px) calc(var(--fired) * -2px); }
+  24% { translate: calc(var(--fired) * -3px) calc(var(--fired) * 1px); }
+  32% { translate: calc(var(--fired) * 2px) calc(var(--fired) * -1px); }
+  40% { translate: calc(var(--fired) * -1px) calc(var(--fired) * 1px); }
+}
+
+/* suit readout */
+[data-profile="name"]::before, [data-profile="badges"]::before, [data-profile="identity"]::before,
+[data-profile="identity"]::after, [data-profile="actions"]::before {
+  position: absolute; z-index: 5; pointer-events: none; white-space: nowrap;
+  font: 14px/1.3 "Courier Prime", monospace; letter-spacing: 0; text-transform: none; color: var(--ink);
+  text-shadow: 0 0 6px #000, 0 0 2px #000;
+}
+[data-profile="name"]::before { content: "EVA-1 · TAURUS–LITTROW · CDR: YOU"; top: 18px; left: 24px; }
+[data-profile="badges"]::before { content: "HDG 065° · O₂ 94% · SUIT 3.8 PSI"; top: 18px; right: 24px; }
+[data-profile="identity"]::before { content: "Move the pointer across the view to look around. Something is behind you."; top: 624px; left: 24px; color: #c9d0da; white-space: normal; max-width: 52%; }
+[data-profile="identity"]::after, [data-profile="actions"]::before {
+  top: 624px; right: 24px; font-weight: 700; letter-spacing: .08em; color: #ff8a7a;
+  animation: moon-blink 1s steps(2) infinite;
+}
+[data-profile="identity"]::after { content: "CAPCOM: LOOK BEHIND YOU"; opacity: calc(1 - var(--fired)); }
+[data-profile="actions"]::before { content: "MASTER ALARM · BENIS HAS WOKEN UP"; opacity: var(--fired); }
+@keyframes moon-blink { 50% { color: #ff8a7a40; } }
+
+/* @zones: the 36 hover strips, written by build_css.py */

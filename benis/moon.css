@@ -8,14 +8,16 @@
 
    How it works (no scripts on profile pages):
    - The view is four stacked layers drawn by pseudo-elements of existing
-     profile elements, all the same 3585x1000 "world", repeated sideways so
-     the view wraps a full 360 degrees.
-   - Twelve invisible strips over the view (the ::after of headings and
-     labels further down the page) are the "mouse". Hovering a strip turns
-     the view by setting --c, the world x at the centre of the view.
+     profile elements, each showing the same 3585x1000 "world" repeated
+     sideways, so the view wraps a full 360 degrees. Turning slides the
+     layers with transform, which the GPU does without repainting.
+   - 36 invisible strips over the view (the ::after of profile elements
+     further down the page) are the "mouse". Hovering a strip sets --c,
+     the world x at the centre of the view: one strip per 10 degrees.
    - --fired latches: it switches on instantly and switches off only after
      a delay of about eleven days, so the strike happens once per visit.
-   Images: froosty11.github.io/tmeit-orks/benis (NASA photos, public domain).
+   Built by benis/build_css.py from benis/css/. Images:
+   froosty11.github.io/tmeit-orks/benis (NASA photos, public domain).
    ============================================================ */
 
 @property --c { syntax: "<length>"; inherits: true; initial-value: 648px; }
@@ -42,47 +44,51 @@
 /* ---------- the view ---------- */
 
 [data-profile="root"] {
-  position: relative; container-type: inline-size;
+  position: relative; container-type: inline-size; overflow: clip;
   max-width: 1100px !important; width: 100%; margin: 0 auto; padding: 690px 20px 0; box-sizing: border-box;
   --c: 648px;   /* start facing away from Earth */
   --fired: 0;
   /* keep the last heading when the pointer leaves, and never un-fire */
-  transition: --c .5s cubic-bezier(.2,.7,.3,1) 999999s, --fired 0s 999999s;
+  transition: --c 0s 999999s, --fired 0s 999999s;
 }
 [data-profile="root"] :is([data-profile="header"], [data-profile="identity"], [data-profile="badges"],
   [data-profile="actions"], [data-profile="section"], [data-profile="section-header"],
-  [data-profile="details"], [data-profile="history"], [data-profile="footer"]) { position: static !important; }
+  [data-profile="details"], [data-profile="history"], [data-profile="history-item"],
+  [data-profile="footer"], [data-profile="webring"]) { position: static !important; }
 
-/* the four layers, all lined up on the same world position */
+/* the four layers. Each is the view's width plus one full turn, with the world
+   lined up so that sliding it by -1144px - --c puts world x = --c mid-view. */
 [data-profile="root"]::before, [data-profile="root"]::after,
 [data-profile="header"]::before, [data-profile="header"]::after {
-  content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 660px; pointer-events: none;
+  content: ""; position: absolute; top: 0; left: 0; width: calc(100% + 3600px); height: 660px; pointer-events: none;
   background-repeat: repeat-x; background-size: 3585px 1000px;
-  background-position: calc(50cqw + 20px - var(--c)) -300px;
+  background-position: calc(50cqw + 1164px) -300px;
+  transform: translateX(calc(-1144px - var(--c)));
+  transition: transform .5s cubic-bezier(.2,.7,.3,1);
+  will-change: transform;
   animation: moon-shake 2.6s .32s ease-in-out infinite;
 }
 /* 1: sky, stars, Earth and the ground (Apollo 17 panorama) */
 [data-profile="root"]::before { z-index: 0; background-image: url("https://froosty11.github.io/tmeit-orks/benis/img/world.jpg?v=1"); background-color: #000; }
-/* 2: crater and cracks, spreading out from the strike */
+/* 2: crater and cracks, spreading out from the strike (two copies of the strike sit in each layer) */
 [data-profile="header"]::before {
   z-index: 1; background-image: url("https://froosty11.github.io/tmeit-orks/benis/img/cracks.svg?v=1");
-  --rr: calc(var(--fired) * 2000px); transition: --rr 2.6s .32s cubic-bezier(.2,.8,.3,1);
-  --hx: calc(50cqw + 20px - var(--c) + 2525px);
-  -webkit-mask-image: radial-gradient(circle at calc(var(--hx) - 3585px) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at var(--hx) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at calc(var(--hx) + 3585px) 600px, #000 var(--rr), #0000 var(--rr));
-  mask-image: radial-gradient(circle at calc(var(--hx) - 3585px) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at var(--hx) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at calc(var(--hx) + 3585px) 600px, #000 var(--rr), #0000 var(--rr));
+  --rr: calc(var(--fired) * 2000px); transition: transform .5s cubic-bezier(.2,.7,.3,1), --rr 2.6s .32s cubic-bezier(.2,.8,.3,1);
+  -webkit-mask-image: radial-gradient(circle at calc(50cqw + 104px) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at calc(50cqw + 3689px) 600px, #000 var(--rr), #0000 var(--rr));
+  mask-image: radial-gradient(circle at calc(50cqw + 104px) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at calc(50cqw + 3689px) 600px, #000 var(--rr), #0000 var(--rr));
 }
 /* 3: the rod from Earth, shooting down from the top when Benis wakes up */
 [data-profile="header"]::after {
   z-index: 2; background-image: url("https://froosty11.github.io/tmeit-orks/benis/img/rod.svg?v=1");
-  --rv: calc(var(--fired) * 100%); transition: --rv .32s cubic-bezier(.55,0,1,.45);
+  --rv: calc(var(--fired) * 100%); transition: transform .5s cubic-bezier(.2,.7,.3,1), --rv .32s cubic-bezier(.55,0,1,.45);
   clip-path: inset(0 0 calc(100% - var(--rv)) 0);
 }
-/* 4: the astronaut and rover on top of the cracks, plus the helmet visor */
-[data-profile="root"]::after {
-  z-index: 3;
-  background-image: radial-gradient(ellipse 78% 88% at 50% 50%, #0000 58%, #00000099 86%, #000 100%), url("https://froosty11.github.io/tmeit-orks/benis/img/cutouts.png?v=1");
-  background-size: 100% 100%, 3585px 1000px; background-repeat: no-repeat, repeat-x;
-  background-position: 0 0, calc(50cqw + 20px - var(--c)) -300px;
+/* 4: the astronaut and rover, on top of the cracks */
+[data-profile="root"]::after { z-index: 3; background-image: url("https://froosty11.github.io/tmeit-orks/benis/img/cutouts.png?v=1"); }
+/* the helmet visor, which doesn't turn */
+[data-profile="webring"]::before {
+  content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 660px; z-index: 4; pointer-events: none;
+  background: radial-gradient(ellipse 78% 88% at 50% 50%, #0000 58%, #00000099 86%, #000 100%);
 }
 @keyframes moon-shake {
   0%, 50%, 100% { translate: 0 0; }
@@ -111,68 +117,157 @@
 [data-profile="actions"]::before { content: "MASTER ALARM · BENIS HAS WOKEN UP"; opacity: var(--fired); }
 @keyframes moon-blink { 50% { color: #ff8a7a40; } }
 
-/* twelve hover strips across the view: left edge to right edge is one full turn */
+/* @zones: the 36 hover strips, written by build_css.py */
 :is(
   [data-profile="name"],
-  [data-profile="root"] > [data-profile="section"]:nth-child(2) [data-profile="section-title"],
-  [data-profile="root"] > [data-profile="section"]:nth-child(3) [data-profile="section-title"],
-  [data-profile="root"] > [data-profile="section"]:nth-child(4) [data-profile="section-title"],
-  [data-profile="root"] > [data-profile="section"]:nth-child(5) [data-profile="section-title"],
-  [data-profile="detail-label"]:nth-of-type(1), [data-profile="detail-label"]:nth-of-type(2),
-  [data-profile="detail-label"]:nth-of-type(3), [data-profile="detail-label"]:nth-of-type(4),
-  [data-profile="history-item"]:nth-child(1), [data-profile="history-item"]:nth-child(2),
-  [data-profile="badges"])::after {
-  content: ""; position: absolute; top: 0; height: 660px; width: calc(100% / 12); z-index: 6;
-  pointer-events: auto; cursor: crosshair; background: none; border: 0;
+  [data-profile="badges"],
+  [data-profile="actions"],
+  [data-profile="membership"],
+  [data-profile="roles"],
+  [data-profile="section"]:nth-child(2),
+  [data-profile="section"]:nth-child(2) [data-profile="section-header"],
+  [data-profile="section"]:nth-child(2) [data-profile="section-title"],
+  [data-profile="section"]:nth-child(3),
+  [data-profile="section"]:nth-child(3) [data-profile="section-header"],
+  [data-profile="section"]:nth-child(3) [data-profile="section-title"],
+  [data-profile="details"],
+  [data-profile="detail-label"]:nth-of-type(1),
+  [data-profile="detail-value"]:nth-of-type(1),
+  [data-profile="detail-label"]:nth-of-type(2),
+  [data-profile="detail-value"]:nth-of-type(2),
+  [data-profile="detail-label"]:nth-of-type(3),
+  [data-profile="detail-value"]:nth-of-type(3),
+  [data-profile="detail-label"]:nth-of-type(4),
+  [data-profile="detail-value"]:nth-of-type(4),
+  [data-profile="detail-label"]:nth-of-type(5),
+  [data-profile="detail-value"]:nth-of-type(5),
+  [data-profile="section"]:nth-child(4),
+  [data-profile="section"]:nth-child(4) [data-profile="section-header"],
+  [data-profile="section"]:nth-child(4) [data-profile="section-title"],
+  [data-profile="history"],
+  [data-profile="history-item"]:nth-child(1),
+  [data-profile="history-item"]:nth-child(1) [data-profile="history-value"],
+  [data-profile="history-item"]:nth-child(1) [data-profile="history-dates"],
+  [data-profile="history-item"]:nth-child(2),
+  [data-profile="history-item"]:nth-child(2) [data-profile="history-dates"],
+  [data-profile="section"]:nth-child(5),
+  [data-profile="section"]:nth-child(5) [data-profile="section-header"],
+  [data-profile="section"]:nth-child(5) [data-profile="section-title"],
+  [data-profile="footer"],
+  [data-profile="webring"])::after {
+  content: ""; position: absolute; top: 0; height: 660px; width: calc(100% / 36); z-index: 6;
+  pointer-events: auto; cursor: crosshair; background: none; border: 0; margin: 0; padding: 0;
 }
-[data-profile="name"]::after { left: 0; }
-[data-profile="root"] > [data-profile="section"]:nth-child(2) [data-profile="section-title"]::after { left: calc(100% * 1 / 12); }
-[data-profile="root"] > [data-profile="section"]:nth-child(3) [data-profile="section-title"]::after { left: calc(100% * 2 / 12); }
-[data-profile="root"] > [data-profile="section"]:nth-child(4) [data-profile="section-title"]::after { left: calc(100% * 3 / 12); }
-[data-profile="root"] > [data-profile="section"]:nth-child(5) [data-profile="section-title"]::after { left: calc(100% * 4 / 12); }
-[data-profile="detail-label"]:nth-of-type(1)::after { left: calc(100% * 5 / 12); }
-[data-profile="detail-label"]:nth-of-type(2)::after { left: calc(100% * 6 / 12); }
-[data-profile="detail-label"]:nth-of-type(3)::after { left: calc(100% * 7 / 12); }
-[data-profile="detail-label"]:nth-of-type(4)::after { left: calc(100% * 8 / 12); }
-[data-profile="history-item"]:nth-child(1)::after { left: calc(100% * 9 / 12); }
-[data-profile="history-item"]:nth-child(2)::after { left: calc(100% * 10 / 12); }
-[data-profile="badges"]::after { left: calc(100% * 11 / 12); }
-
-/* turning: each strip faces one twelfth of the way round */
-[data-profile="root"]:has(:is(
-  [data-profile="name"], [data-profile="section-title"], [data-profile="detail-label"],
-  [data-profile="history-item"], [data-profile="badges"]):hover) {
-  transition: --c .5s cubic-bezier(.2,.7,.3,1), --fired 0s 999999s;
-}
-[data-profile="root"]:has([data-profile="name"]:hover) { --c: -995px; }
-[data-profile="root"]:has(> [data-profile="section"]:nth-child(2) [data-profile="section-title"]:hover) { --c: -696px; }
-[data-profile="root"]:has(> [data-profile="section"]:nth-child(3) [data-profile="section-title"]:hover) { --c: -398px; }
-[data-profile="root"]:has(> [data-profile="section"]:nth-child(4) [data-profile="section-title"]:hover) { --c: -99px; }
-[data-profile="root"]:has(> [data-profile="section"]:nth-child(5) [data-profile="section-title"]:hover) { --c: 200px; }
-[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(1):hover) { --c: 499px; }
-[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(2):hover) { --c: 797px; }
-[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(3):hover) { --c: 1096px; }
-[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(4):hover) { --c: 1395px; }
-[data-profile="root"]:has([data-profile="history-item"]:nth-child(1):hover) { --c: 1694px; }
-[data-profile="root"]:has([data-profile="history-item"]:nth-child(2):hover) { --c: 1992px; }
-[data-profile="root"]:has([data-profile="badges"]:hover) { --c: 2291px; }
-/* the two strips at the edges face Earth: Benis wakes up */
-[data-profile="root"]:has(:is([data-profile="name"], [data-profile="badges"]):hover) {
-  --fired: 1; transition: --c .5s cubic-bezier(.2,.7,.3,1), --fired 0s;
-}
-/* compass heading for each strip */
-[data-profile="root"]:has([data-profile="name"]:hover) [data-profile="badges"]::before { content: "HDG 260° · O₂ 94% · SUIT 3.8 PSI"; }
-[data-profile="root"]:has(> [data-profile="section"]:nth-child(2) [data-profile="section-title"]:hover) [data-profile="badges"]::before { content: "HDG 290° · O₂ 94% · SUIT 3.8 PSI"; }
-[data-profile="root"]:has(> [data-profile="section"]:nth-child(3) [data-profile="section-title"]:hover) [data-profile="badges"]::before { content: "HDG 320° · O₂ 94% · SUIT 3.8 PSI"; }
-[data-profile="root"]:has(> [data-profile="section"]:nth-child(4) [data-profile="section-title"]:hover) [data-profile="badges"]::before { content: "HDG 350° · O₂ 94% · SUIT 3.8 PSI"; }
-[data-profile="root"]:has(> [data-profile="section"]:nth-child(5) [data-profile="section-title"]:hover) [data-profile="badges"]::before { content: "HDG 020° · O₂ 94% · SUIT 3.8 PSI"; }
-[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(1):hover) [data-profile="badges"]::before { content: "HDG 050° · O₂ 94% · SUIT 3.8 PSI"; }
-[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(2):hover) [data-profile="badges"]::before { content: "HDG 080° · O₂ 94% · SUIT 3.8 PSI"; }
-[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(3):hover) [data-profile="badges"]::before { content: "HDG 110° · O₂ 94% · SUIT 3.8 PSI"; }
-[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(4):hover) [data-profile="badges"]::before { content: "HDG 140° · O₂ 94% · SUIT 3.8 PSI"; }
-[data-profile="root"]:has([data-profile="history-item"]:nth-child(1):hover) [data-profile="badges"]::before { content: "HDG 170° · O₂ 94% · SUIT 3.8 PSI"; }
-[data-profile="root"]:has([data-profile="history-item"]:nth-child(2):hover) [data-profile="badges"]::before { content: "HDG 200° · O₂ 94% · SUIT 3.8 PSI"; }
-[data-profile="root"]:has([data-profile="badges"]:hover) [data-profile="badges"]::before { content: "HDG 230° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="name"]::after { left: calc(100% * 0 / 36); }
+[data-profile="badges"]::after { left: calc(100% * 1 / 36); }
+[data-profile="actions"]::after { left: calc(100% * 2 / 36); }
+[data-profile="membership"]::after { left: calc(100% * 3 / 36); }
+[data-profile="roles"]::after { left: calc(100% * 4 / 36); }
+[data-profile="section"]:nth-child(2)::after { left: calc(100% * 5 / 36); }
+[data-profile="section"]:nth-child(2) [data-profile="section-header"]::after { left: calc(100% * 6 / 36); }
+[data-profile="section"]:nth-child(2) [data-profile="section-title"]::after { left: calc(100% * 7 / 36); }
+[data-profile="section"]:nth-child(3)::after { left: calc(100% * 8 / 36); }
+[data-profile="section"]:nth-child(3) [data-profile="section-header"]::after { left: calc(100% * 9 / 36); }
+[data-profile="section"]:nth-child(3) [data-profile="section-title"]::after { left: calc(100% * 10 / 36); }
+[data-profile="details"]::after { left: calc(100% * 11 / 36); }
+[data-profile="detail-label"]:nth-of-type(1)::after { left: calc(100% * 12 / 36); }
+[data-profile="detail-value"]:nth-of-type(1)::after { left: calc(100% * 13 / 36); }
+[data-profile="detail-label"]:nth-of-type(2)::after { left: calc(100% * 14 / 36); }
+[data-profile="detail-value"]:nth-of-type(2)::after { left: calc(100% * 15 / 36); }
+[data-profile="detail-label"]:nth-of-type(3)::after { left: calc(100% * 16 / 36); }
+[data-profile="detail-value"]:nth-of-type(3)::after { left: calc(100% * 17 / 36); }
+[data-profile="detail-label"]:nth-of-type(4)::after { left: calc(100% * 18 / 36); }
+[data-profile="detail-value"]:nth-of-type(4)::after { left: calc(100% * 19 / 36); }
+[data-profile="detail-label"]:nth-of-type(5)::after { left: calc(100% * 20 / 36); }
+[data-profile="detail-value"]:nth-of-type(5)::after { left: calc(100% * 21 / 36); }
+[data-profile="section"]:nth-child(4)::after { left: calc(100% * 22 / 36); }
+[data-profile="section"]:nth-child(4) [data-profile="section-header"]::after { left: calc(100% * 23 / 36); }
+[data-profile="section"]:nth-child(4) [data-profile="section-title"]::after { left: calc(100% * 24 / 36); }
+[data-profile="history"]::after { left: calc(100% * 25 / 36); }
+[data-profile="history-item"]:nth-child(1)::after { left: calc(100% * 26 / 36); }
+[data-profile="history-item"]:nth-child(1) [data-profile="history-value"]::after { left: calc(100% * 27 / 36); }
+[data-profile="history-item"]:nth-child(1) [data-profile="history-dates"]::after { left: calc(100% * 28 / 36); }
+[data-profile="history-item"]:nth-child(2)::after { left: calc(100% * 29 / 36); }
+[data-profile="history-item"]:nth-child(2) [data-profile="history-dates"]::after { left: calc(100% * 30 / 36); }
+[data-profile="section"]:nth-child(5)::after { left: calc(100% * 31 / 36); }
+[data-profile="section"]:nth-child(5) [data-profile="section-header"]::after { left: calc(100% * 32 / 36); }
+[data-profile="section"]:nth-child(5) [data-profile="section-title"]::after { left: calc(100% * 33 / 36); }
+[data-profile="footer"]::after { left: calc(100% * 34 / 36); }
+[data-profile="webring"]::after { left: calc(100% * 35 / 36); }
+[data-profile="root"]:has(:is([data-profile="name"], [data-profile="badges"], [data-profile="actions"], [data-profile="membership"], [data-profile="roles"], [data-profile="section"]:nth-child(2), [data-profile="section"]:nth-child(2) [data-profile="section-header"], [data-profile="section"]:nth-child(2) [data-profile="section-title"], [data-profile="section"]:nth-child(3), [data-profile="section"]:nth-child(3) [data-profile="section-header"], [data-profile="section"]:nth-child(3) [data-profile="section-title"], [data-profile="details"], [data-profile="detail-label"]:nth-of-type(1), [data-profile="detail-value"]:nth-of-type(1), [data-profile="detail-label"]:nth-of-type(2), [data-profile="detail-value"]:nth-of-type(2), [data-profile="detail-label"]:nth-of-type(3), [data-profile="detail-value"]:nth-of-type(3), [data-profile="detail-label"]:nth-of-type(4), [data-profile="detail-value"]:nth-of-type(4), [data-profile="detail-label"]:nth-of-type(5), [data-profile="detail-value"]:nth-of-type(5), [data-profile="section"]:nth-child(4), [data-profile="section"]:nth-child(4) [data-profile="section-header"], [data-profile="section"]:nth-child(4) [data-profile="section-title"], [data-profile="history"], [data-profile="history-item"]:nth-child(1), [data-profile="history-item"]:nth-child(1) [data-profile="history-value"], [data-profile="history-item"]:nth-child(1) [data-profile="history-dates"], [data-profile="history-item"]:nth-child(2), [data-profile="history-item"]:nth-child(2) [data-profile="history-dates"], [data-profile="section"]:nth-child(5), [data-profile="section"]:nth-child(5) [data-profile="section-header"], [data-profile="section"]:nth-child(5) [data-profile="section-title"], [data-profile="footer"], [data-profile="webring"]):hover) { transition: --c 0s, --fired 0s 999999s; }
+[data-profile="root"]:has([data-profile="name"]:hover) { --c: -1095px; }
+[data-profile="root"]:has([data-profile="name"]:hover) [data-profile="badges"]::before { content: "HDG 250° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="badges"]:hover) { --c: -995px; }
+[data-profile="root"]:has([data-profile="badges"]:hover) [data-profile="badges"]::before { content: "HDG 260° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="actions"]:hover) { --c: -896px; }
+[data-profile="root"]:has([data-profile="actions"]:hover) [data-profile="badges"]::before { content: "HDG 270° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(2):hover) { --c: -597px; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(2):hover) [data-profile="badges"]::before { content: "HDG 300° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(3):hover) { --c: -298px; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(3):hover) [data-profile="badges"]::before { content: "HDG 330° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(4):hover) { --c: 1096px; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(4):hover) [data-profile="badges"]::before { content: "HDG 110° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(5):hover) { --c: 1992px; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(5):hover) [data-profile="badges"]::before { content: "HDG 200° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="footer"]:hover) { --c: 2291px; }
+[data-profile="root"]:has([data-profile="footer"]:hover) [data-profile="badges"]::before { content: "HDG 230° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="membership"]:hover) { --c: -796px; }
+[data-profile="root"]:has([data-profile="membership"]:hover) [data-profile="badges"]::before { content: "HDG 280° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="roles"]:hover) { --c: -696px; }
+[data-profile="root"]:has([data-profile="roles"]:hover) [data-profile="badges"]::before { content: "HDG 290° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(2) [data-profile="section-header"]:hover) { --c: -497px; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(2) [data-profile="section-header"]:hover) [data-profile="badges"]::before { content: "HDG 310° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(3) [data-profile="section-header"]:hover) { --c: -198px; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(3) [data-profile="section-header"]:hover) [data-profile="badges"]::before { content: "HDG 340° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="details"]:hover) { --c: 1px; }
+[data-profile="root"]:has([data-profile="details"]:hover) [data-profile="badges"]::before { content: "HDG 000° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(4) [data-profile="section-header"]:hover) { --c: 1196px; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(4) [data-profile="section-header"]:hover) [data-profile="badges"]::before { content: "HDG 120° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="history"]:hover) { --c: 1395px; }
+[data-profile="root"]:has([data-profile="history"]:hover) [data-profile="badges"]::before { content: "HDG 140° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(5) [data-profile="section-header"]:hover) { --c: 2092px; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(5) [data-profile="section-header"]:hover) [data-profile="badges"]::before { content: "HDG 210° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="webring"]:hover) { --c: 2391px; }
+[data-profile="root"]:has([data-profile="webring"]:hover) [data-profile="badges"]::before { content: "HDG 240° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(2) [data-profile="section-title"]:hover) { --c: -398px; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(2) [data-profile="section-title"]:hover) [data-profile="badges"]::before { content: "HDG 320° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(3) [data-profile="section-title"]:hover) { --c: -99px; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(3) [data-profile="section-title"]:hover) [data-profile="badges"]::before { content: "HDG 350° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(1):hover) { --c: 100px; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(1):hover) [data-profile="badges"]::before { content: "HDG 010° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="detail-value"]:nth-of-type(1):hover) { --c: 200px; }
+[data-profile="root"]:has([data-profile="detail-value"]:nth-of-type(1):hover) [data-profile="badges"]::before { content: "HDG 020° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(2):hover) { --c: 299px; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(2):hover) [data-profile="badges"]::before { content: "HDG 030° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="detail-value"]:nth-of-type(2):hover) { --c: 399px; }
+[data-profile="root"]:has([data-profile="detail-value"]:nth-of-type(2):hover) [data-profile="badges"]::before { content: "HDG 040° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(3):hover) { --c: 499px; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(3):hover) [data-profile="badges"]::before { content: "HDG 050° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="detail-value"]:nth-of-type(3):hover) { --c: 598px; }
+[data-profile="root"]:has([data-profile="detail-value"]:nth-of-type(3):hover) [data-profile="badges"]::before { content: "HDG 060° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(4):hover) { --c: 698px; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(4):hover) [data-profile="badges"]::before { content: "HDG 070° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="detail-value"]:nth-of-type(4):hover) { --c: 797px; }
+[data-profile="root"]:has([data-profile="detail-value"]:nth-of-type(4):hover) [data-profile="badges"]::before { content: "HDG 080° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(5):hover) { --c: 897px; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(5):hover) [data-profile="badges"]::before { content: "HDG 090° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="detail-value"]:nth-of-type(5):hover) { --c: 997px; }
+[data-profile="root"]:has([data-profile="detail-value"]:nth-of-type(5):hover) [data-profile="badges"]::before { content: "HDG 100° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(4) [data-profile="section-title"]:hover) { --c: 1295px; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(4) [data-profile="section-title"]:hover) [data-profile="badges"]::before { content: "HDG 130° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="history-item"]:nth-child(1):hover) { --c: 1494px; }
+[data-profile="root"]:has([data-profile="history-item"]:nth-child(1):hover) [data-profile="badges"]::before { content: "HDG 150° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="history-item"]:nth-child(2):hover) { --c: 1793px; }
+[data-profile="root"]:has([data-profile="history-item"]:nth-child(2):hover) [data-profile="badges"]::before { content: "HDG 180° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(5) [data-profile="section-title"]:hover) { --c: 2192px; }
+[data-profile="root"]:has([data-profile="section"]:nth-child(5) [data-profile="section-title"]:hover) [data-profile="badges"]::before { content: "HDG 220° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="history-item"]:nth-child(1) [data-profile="history-value"]:hover) { --c: 1594px; }
+[data-profile="root"]:has([data-profile="history-item"]:nth-child(1) [data-profile="history-value"]:hover) [data-profile="badges"]::before { content: "HDG 160° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="history-item"]:nth-child(1) [data-profile="history-dates"]:hover) { --c: 1694px; }
+[data-profile="root"]:has([data-profile="history-item"]:nth-child(1) [data-profile="history-dates"]:hover) [data-profile="badges"]::before { content: "HDG 170° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="history-item"]:nth-child(2) [data-profile="history-dates"]:hover) { --c: 1893px; }
+[data-profile="root"]:has([data-profile="history-item"]:nth-child(2) [data-profile="history-dates"]:hover) [data-profile="badges"]::before { content: "HDG 190° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has(:is([data-profile="name"], [data-profile="badges"], [data-profile="actions"], [data-profile="section"]:nth-child(5) [data-profile="section-title"], [data-profile="footer"], [data-profile="webring"]):hover):not(:has(:is([data-profile="membership"], [data-profile="roles"]):hover)) { --fired: 1; transition: --c 0s, --fired 0s; }
 
 /* ---------- crew card ---------- */
 
@@ -212,11 +307,11 @@
   font-family: "Jost", sans-serif !important; font-weight: 700 !important; font-size: 20px !important;
   letter-spacing: .2em; text-transform: uppercase; color: #fff !important;
 }
-[data-profile="section-header"]::after {
-  margin-left: auto; align-self: center; font: 13px "Courier Prime", monospace; color: var(--dim);
+[data-profile="section-header"]::before {
+  order: 2; margin-left: auto; align-self: center; font: 13px "Courier Prime", monospace; color: var(--dim);
 }
-[data-profile="section"]:has([data-slot="skeleton"], img) [data-profile="section-header"]::after { content: "HASSELBLAD PRINTS"; }
-[data-profile="section"]:has([data-profile="section-header"] [data-slot="button"]) [data-profile="section-header"]::after { content: none; }
+[data-profile="section"]:has([data-slot="skeleton"], img) [data-profile="section-header"]::before { content: "HASSELBLAD PRINTS"; }
+[data-profile="section"]:has([data-profile="section-header"] [data-slot="button"]) [data-profile="section-header"]::before { content: none; }
 
 /* About: a flight data file checklist page */
 [data-profile="section"]:has([data-profile="details"]) {
@@ -226,7 +321,7 @@
 }
 [data-profile="section"]:has([data-profile="details"]) [data-profile="section-header"] { border-bottom: 2px solid #1d1d1b; padding-bottom: 6px; }
 [data-profile="section"]:has([data-profile="details"]) [data-profile="section-title"] { color: #1d1d1b !important; }
-[data-profile="section"]:has([data-profile="details"]) [data-profile="section-header"]::after { content: "FLIGHT DATA FILE · CREW DATA"; color: var(--red); }
+[data-profile="section"]:has([data-profile="details"]) [data-profile="section-header"]::before { content: "FLIGHT DATA FILE · CREW DATA"; color: var(--red); }
 [data-profile="details"] { font-family: "Courier Prime", monospace !important; font-size: 16px; }
 [data-profile="detail-label"] { font-weight: 700; color: #1d1d1b !important; text-transform: uppercase; border-bottom: 1px dotted #1d1d1b66; }
 [data-profile="detail-value"] { color: #1d1d1b !important; border-bottom: 1px dotted #1d1d1b66; }
@@ -248,7 +343,7 @@
 [data-profile="section"]:has([data-profile="history"]) { background: var(--paper) !important; color: #1d1d1b !important; border: 0 !important; box-shadow: 0 12px 30px #000a; }
 [data-profile="section"]:has([data-profile="history"]) [data-profile="section-header"] { border-bottom: 2px solid #1d1d1b; padding-bottom: 6px; }
 [data-profile="section"]:has([data-profile="history"]) [data-profile="section-title"] { color: #1d1d1b !important; }
-[data-profile="section"]:has([data-profile="history"]) [data-profile="section-header"]::after { content: "MISSION LOG"; color: var(--red); }
+[data-profile="section"]:has([data-profile="history"]) [data-profile="section-header"]::before { content: "MISSION LOG"; color: var(--red); }
 [data-profile="history"] { font-family: "Courier Prime", monospace !important; font-size: 16px; }
 [data-profile="history-item"] { border-bottom: 1px dotted #1d1d1b66; color: #1d1d1b !important; }
 [data-profile="history-value"] { font-weight: 700; color: #1d1d1b !important; display: inline-flex; align-items: center; gap: 10px; }
