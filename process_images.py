@@ -163,6 +163,35 @@ def ork_hand_cursor(name, pose, cuff, sparks=False):
     print(f"{name:14} 32x32 png")
 
 
+def remove_left_head(frame):
+    """warbike_2 has two orks' heads side by side; erase the left (goggled) one in each frame.
+    The head bobs, so find its green face per frame, cut above/around it, then re-ink the cut edge."""
+    px = frame.load()
+    face_bottom = 118
+    for y in range(90, 140):
+        if any(px[x, y][3] and px[x, y][1] > px[x, y][0] + 25 and px[x, y][1] > 90 for x in range(158, 202)):
+            face_bottom = y
+    cut = [(x, y) for x in range(136, 207) for y in range(44, face_bottom + 3)]
+    for x, y in cut:
+        px[x, y] = (0, 0, 0, 0)
+    ink = (26, 18, 20, 255)
+    for x, y in cut:   # 1px outline where the remaining art meets the cut
+        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= nx < frame.width and 0 <= ny < frame.height and px[nx, ny][3] and (nx, ny) not in cut_set(cut):
+                px[nx, ny] = ink
+    return frame
+
+
+_CUT = {}
+
+
+def cut_set(cut):
+    key = (cut[0], cut[-1])
+    if key not in _CUT:
+        _CUT[key] = set(cut)
+    return _CUT[key]
+
+
 # ---------------------------------------------------------------------------
 # Desert window: SteelJoe's pixel art + 2026 kits pixelised to match
 # ---------------------------------------------------------------------------
@@ -324,6 +353,8 @@ def pixel_window():
     for n in (1, 2):
         gif = Image.open(ROOT / "src" / f"warbike_{n}.gif")
         frames = [f.convert("RGBA") for f in ImageSequence.Iterator(gif)]
+        if n == 2:
+            frames = [remove_left_head(f) for f in frames]
         dur = gif.info.get("duration", 160)
         box = frames[0].getbbox()
         for f in frames[1:]:
