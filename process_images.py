@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageSequence
 
 ROOT = Path(__file__).parent
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / ".downloads"
@@ -20,21 +20,14 @@ WIKI = "https://static.wikia.nocookie.net/warhammer40k/images/"
 
 # source file -> path on the Warhammer 40k Fandom wiki image host
 SOURCES = {
-    "Wazdakka_Gutsmek.jpg": "a/a5/Wazdakka_Gutsmek.jpg",
-    "Speed_Freak_Warbike.jpg": "5/54/Speed_Freak_Warbike.jpg",
-    "Evil_Sunz_Trukk.png": "2/28/Evil_Sunz_Trukk.png",
-    "Evil_Sunz_Gun_Wagon.png": "2/2a/Evil_Sunz_Gun_Wagon.png",
-    "Deffkopta00.jpg": "9/93/Deffkopta00.jpg",
     "Evil_Sunz_Icon_updated.png": "e/ee/Evil_Sunz_Icon_updated.png",
     "ES_Banner.jpg": "d/dc/ES_Banner.jpg",
     "Evil_Sunz_Banner.jpg": "4/49/Evil_Sunz_Banner.jpg",
     "Waagh_Banner_Speed_Freaks.png": "2/26/Waagh_Banner_Speed_Freaks.png",
     "Evil_Sunz_Boy.png": "7/7c/Evil_Sunz_Boy.png",
     "OrksIcon.jpg": "d/db/OrksIcon.jpg",
-    "Kult_of_Speed_Symbol.jpg": "f/fa/Kult_of_Speed_Symbol.jpg",
     "Speed_Freeks_Icons.png": "4/41/Speed_Freeks_Icons.png",
     "Grot_battle.png": "a/af/Grot_battle.png",
-    "Evil_Sunz_Warbikes.png": "4/4e/Evil_Sunz_Warbikes.png",
     "Gretchin_-_Grot_Tekkies.jpg": "8/80/Gretchin_-_Grot_Tekkies.jpg",
     "Gretchin_-_Gun_Crew.jpg": "4/48/Gretchin_-_Gun_Crew.jpg",
     "Gretchin_-_Ammo_Runt_3.jpg": "9/97/Gretchin_-_Ammo_Runt_3.jpg",
@@ -170,6 +163,162 @@ def ork_hand_cursor(name, pose, cuff, sparks=False):
     print(f"{name:14} 32x32 png")
 
 
+# ---------------------------------------------------------------------------
+# Desert window: SteelJoe's pixel art + 2026 kits pixelised to match
+# ---------------------------------------------------------------------------
+STORE = "https://www.warhammer.com/app/resources/catalog/product/threeSixty/"
+# (store turntable frame, output name, sprite width, fraction of height to cut off the bottom for the base)
+KITS = [
+    ("99120103128_WH40kOrksWazdakkaGutsmekOTT1360/01-04.jpg", "px_wazdakka", 160, 0.22),
+    ("99120103138_WH40kOrksWarbikers2026OTT3360/01-02.jpg", "px_warbiker_a", 142, 0.26),
+    ("99120103138_WH40kOrksWarbikers2026OTT3360/01-03.jpg", "px_warbiker_b", 142, 0.26),
+]
+# SteelJoe (deviantart.com/steeljoe) pixel art
+STEELJOE = {
+    "Pixel_WAAAAAAAAAgon.gif": "https://www.deviantart.com/steeljoe/art/Pixel-WAAAAAAAAAgon-644482364",
+    "Pixel_StompAAAAA.png": "https://www.deviantart.com/steeljoe/art/Pixel-StompAAAAA-794620996",
+}
+UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+
+
+def fetch(url, dest, referer):
+    if not dest.exists():
+        subprocess.run(["curl", "-sfL", "-o", str(dest), "-A", UA, "-e", referer, url], check=True)
+
+
+def fetch_steeljoe(name, page):
+    """Resolve the full image through DeviantArt's public RSS feed (media URLs are signed)."""
+    dest = SRC / name
+    if dest.exists():
+        return dest
+    import html, re, urllib.request
+    feed = urllib.request.urlopen(urllib.request.Request(
+        "https://backend.deviantart.com/rss.xml?type=deviation&q=" + urllib.request.quote(page), headers={"User-Agent": UA})).read().decode()
+    url = html.unescape(re.search(r'<media:content url="([^"]+)"[^>]*medium="image"', feed).group(1))
+    fetch(url, dest, "https://www.deviantart.com/")
+    return dest
+
+
+def pixelize(im, width, colors=16, chunk=2):
+    """Photo cut-out -> chunky pixel sprite: shrink to width/chunk, punch up colour, 16-colour palette,
+    hard alpha, 1px dark outline, then scale back up with nearest-neighbour so each pixel is chunk x chunk."""
+    from PIL import ImageEnhance
+    im = fit(im, width // chunk)
+    rgb = ImageEnhance.Contrast(ImageEnhance.Color(im.convert("RGB")).enhance(1.4)).enhance(1.2)
+    alpha = im.getchannel("A").point(lambda a: 255 if a > 110 else 0)
+    pal = rgb.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+    sprite = Image.new("RGBA", im.size, (26, 18, 14, 0))
+    sprite.putalpha(alpha.filter(ImageFilter.MaxFilter(3)))      # 1px outline ring
+    body = pal.convert("RGBA")
+    body.putalpha(alpha)
+    sprite.alpha_composite(body)
+    return sprite.resize((sprite.width * chunk, sprite.height * chunk), Image.NEAREST)
+
+
+def save_png(im, name):
+    path = OUT / f"{name}.png"
+    im.save(path, optimize=True)
+    print(f"{name:14} {im.width}x{im.height} {path.stat().st_size / 1024:.1f} KB")
+
+
+def desert_backdrop(sun):
+    """240x80 pixel-art desert, 4 frames stacked vertically (road dashes rush toward the camera)."""
+    W, H, HZ = 240, 80, 36
+    sky = [(122, 42, 26), (156, 60, 34), (185, 78, 40), (208, 106, 51), (224, 138, 64), (237, 166, 83), (243, 192, 106), (246, 212, 135)]
+    frames = []
+    for k in range(4):
+        im = Image.new("RGBA", (W, H))
+        d = ImageDraw.Draw(im)
+        band = HZ / len(sky)
+        for y in range(HZ):
+            i = min(int(y / band), len(sky) - 1)
+            nxt = min(i + 1, len(sky) - 1)
+            for x in range(W):   # checker-dither the last row of each band into the next
+                last_row = int((y + 1) / band) != i
+                d.point((x, y), sky[nxt] if last_row and (x + y) % 2 else sky[i])
+        im.alpha_composite(sun, (178, 3))
+        # far mesas + buttes
+        d.polygon([(0, 30), (14, 30), (18, 22), (40, 21), (44, 30), (70, 31), (76, 26), (88, 26), (92, 31), (130, 32),
+                   (136, 19), (160, 18), (166, 31), (196, 31), (200, 25), (214, 25), (218, 31), (240, 30), (240, HZ), (0, HZ)], fill=(110, 58, 46))
+        d.line([(18, 22), (40, 21)], fill=(150, 84, 60)); d.line([(136, 19), (160, 18)], fill=(150, 84, 60))
+        # scrap towers wiv glyph banners on the horizon
+        for x, h, flag in ((52, 12, (193, 18, 31)), (108, 8, (232, 184, 0)), (222, 10, (193, 18, 31))):
+            d.rectangle([x, HZ - h, x + 2, HZ], fill=(58, 34, 22))
+            d.line([(x - 2, HZ - h + 3), (x + 4, HZ - h + 2)], fill=(58, 34, 22))
+            d.rectangle([x + 3, HZ - h, x + 7, HZ - h + 3], fill=flag)
+        # sand
+        for y in range(HZ, H):
+            t = (y - HZ) / (H - HZ)
+            c = (int(196 + 20 * t), int(132 + 22 * t), int(72 + 14 * t))
+            d.line([(0, y), (W, y)], fill=c)
+        import random
+        rnd = random.Random(7)
+        for _ in range(260):   # pebbles and grit (same every frame)
+            x, y = rnd.randrange(W), rnd.randrange(HZ + 1, H)
+            d.point((x, y), rnd.choice([(168, 104, 54), (150, 92, 48), (226, 176, 110)]))
+        for x0, y0, r in ((20, 46, 14), (215, 50, 18), (6, 64, 10), (232, 70, 12)):   # dunes
+            d.ellipse([x0 - r, y0 - r // 3, x0 + r, y0 + r // 3], fill=(178, 112, 58))
+        # road in perspective
+        cx, bl, br = 120, 50, 190
+        d.polygon([(cx - 1, HZ), (cx + 1, HZ), (br, H), (bl, H)], fill=(132, 86, 48))
+        d.line([(cx - 1, HZ), (bl, H)], fill=(98, 60, 32)); d.line([(cx + 1, HZ), (br, H)], fill=(98, 60, 32))
+        # centre dashes: world depth s, screen y = HZ + K / s; dashes every 3 units, shifted per frame
+        K = (H - HZ) * 2.0
+        s = 2.0 - 0.75 * k
+        while s < 60:
+            for a, b in ((s, s + 1.4),):
+                if a <= 0.5:
+                    continue
+                y0, y1 = HZ + K / b, HZ + K / a
+                if y1 > H + 4:
+                    continue
+                w = max(0.5, 3.0 * (min(y1, H) - HZ) / (H - HZ))
+                d.polygon([(cx - w / 2, y0), (cx + w / 2, y0), (cx + w, min(y1, H)), (cx - w, min(y1, H))], fill=(232, 196, 120))
+            s += 3.0
+        # roadside skull posts and a wreck
+        for x, y, h in ((70, 47, 6), (168, 47, 6), (40, 60, 11), (200, 60, 11)):
+            d.rectangle([x, y - h, x + max(1, h // 5), y], fill=(70, 42, 26))
+            d.rectangle([x - 1, y - h - 2, x + max(2, h // 4), y - h], fill=(230, 222, 200))
+        d.polygon([(4, 52), (12, 47), (26, 47), (32, 52)], fill=(70, 46, 30)); d.ellipse([7, 50, 13, 55], fill=(40, 28, 20))
+        frames.append(im)
+    sheet = Image.new("RGBA", (W, H * 4))
+    for k, f in enumerate(frames):
+        sheet.paste(f, (0, H * k))
+    return sheet
+
+
+def pixel_window():
+    # 2026 kits from the official store's 360-degree turntables, pixelised
+    for frame, name, width, crop_bottom in KITS:
+        src = SRC / (name + ".jpg")
+        fetch(STORE + frame + "?fm=jpg&w=1400", src, "https://www.warhammer.com/")
+        im = trim(cut_white(Image.open(src), thresh=18))
+        if crop_bottom:
+            im = trim(im.crop((0, 0, im.width, int(im.height * (1 - crop_bottom)))))
+        save_png(pixelize(im, width), name)
+
+    # SteelJoe's animated battlewagon -> animated WebP cropped to its moving parts
+    gif = Image.open(fetch_steeljoe("Pixel_WAAAAAAAAAgon.gif", STEELJOE["Pixel_WAAAAAAAAAgon.gif"]))
+    frames = [f.convert("RGBA") for f in ImageSequence.Iterator(gif)]
+    box = frames[0].getbbox()
+    for f in frames[1:]:
+        b = f.getbbox()
+        box = (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
+    frames = [f.crop(box) for f in frames]
+    path = OUT / "px_battlewagon.webp"
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=70, loop=0, lossless=True, method=6)
+    print(f"px_battlewagon {frames[0].width}x{frames[0].height} x{len(frames)} frames {path.stat().st_size / 1024:.1f} KB")
+
+    stompa = trim(Image.open(fetch_steeljoe("Pixel_StompAAAAA.png", STEELJOE["Pixel_StompAAAAA.png"])).convert("RGBA"))
+    stompa = fit(stompa, h=300)
+    stompa.save(OUT / "px_stompa.webp", "WEBP", quality=90, method=6)
+    print(f"px_stompa      {stompa.width}x{stompa.height}")
+
+    sun = fit(trim(cut_white(load("Evil_Sunz_Icon_updated.png"))), 22)
+    sun = sun.quantize(colors=12, dither=Image.Dither.NONE).convert("RGBA")
+    save_png(desert_backdrop(sun), "px_desert")
+
+
 def load(name):
     return Image.open(SRC / name)
 
@@ -191,14 +340,11 @@ def main():
     ork_hand_cursor("cursor_hot", "point", cuff=(193, 18, 31), sparks=True)
     ork_hand_cursor("cursor_grab", "fist", cuff=(193, 18, 31))
 
-    save(fit(trim(cut_white(load("Kult_of_Speed_Symbol.jpg"))), 360), "kult_speed")
     sf = cut_white(load("Speed_Freeks_Icons.png"))
     third = sf.width // 3
     for i in range(3):
         save(fit(trim(sf.crop((i * third, 0, (i + 1) * third, sf.height))), 96), f"decal_{i + 1}")
     save(fit(load("Grot_battle.png").convert("RGB"), 300), "grot_painting")
-    bikes = trim(cut_white(load("Evil_Sunz_Warbikes.png")))
-    save(fit(trim(bikes.crop((0, 0, bikes.width // 2, bikes.height // 2))), 360), "bike")
 
     # Grots for the hatches: head-and-shoulders crops of five different miniatures
     grots = [
@@ -214,20 +360,8 @@ def main():
             cut[src] = cut_white(load(src), thresh=40)
         save(fit(cut[src].crop(box), 200), f"grot_{n}")
 
-    # Vehicles for the desert window. crop_bottom trims miniature bases off.
-    for src, name, width, crop_bottom in [
-        ("Wazdakka_Gutsmek.jpg", "veh_wazdakka", 300, 0.18),
-        ("Speed_Freak_Warbike.jpg", "veh_speedfreak", 360, 0),
-        ("Evil_Sunz_Trukk.png", "veh_trukk", 360, 0),
-        ("Evil_Sunz_Gun_Wagon.png", "veh_gunwagon", 360, 0),
-        ("Deffkopta00.jpg", "veh_kopta", 300, 0.22),
-    ]:
-        raw = load(src)
-        raw = raw.crop((4, 4, raw.width - 4, raw.height - 4))  # some photos have a thin grey border
-        im = trim(cut_white(raw, thresh=36))
-        if crop_bottom:
-            im = trim(im.crop((0, 0, im.width, int(im.height * (1 - crop_bottom)))))
-        save(fit(im, width), name)
+    pixel_window()
+
 
 if __name__ == "__main__":
     main()
