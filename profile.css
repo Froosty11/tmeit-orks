@@ -199,19 +199,19 @@ a:active,button:active,[role=button]:active{cursor:{{img:cursor_grab}} 16 8,grab
  filter:drop-shadow(3px 4px 2px #0007)}
 /* front lane */
 [data-profile=footer]::before{bottom:14px;width:150px;height:116px;z-index:4;
- background:{{img:veh_wazdakka}} center/contain no-repeat,radial-gradient(ellipse at 92% 88%,#e9c08acc,transparent 42%);
+ background:{{img:veh_wazdakka}} center/contain no-repeat,radial-gradient(34px 12px at 92% 88%,#e9c08acc,transparent);
  animation:drive-l 9s linear -2s infinite,bounce .32s ease-in-out infinite alternate}
 [data-profile=footer]::after{bottom:10px;width:150px;height:80px;z-index:4;
- background:{{img:bike}} center/contain no-repeat,radial-gradient(ellipse at 6% 90%,#e9c08acc,transparent 40%);
+ background:{{img:bike}} center/contain no-repeat,radial-gradient(34px 12px at 6% 90%,#e9c08acc,transparent);
  animation:drive-r 7s linear -5s infinite,bounce .28s ease-in-out infinite alternate}
 [data-profile=webring]::before{bottom:6px;width:180px;height:98px;z-index:5;background:{{img:veh_speedfreak}} center/contain no-repeat;
  animation:drive-l 6s linear -1s infinite,bounce .25s ease-in-out infinite alternate}
 /* back lane */
 [data-profile=qualifications]::before{bottom:46px;width:130px;height:84px;z-index:2;
- background:{{img:veh_trukk}} center/contain no-repeat,radial-gradient(ellipse at 95% 90%,#e9c08aaa,transparent 40%);
+ background:{{img:veh_trukk}} center/contain no-repeat,radial-gradient(34px 12px at 95% 90%,#e9c08aaa,transparent);
  animation:drive-l 17s linear -9s infinite,bounce .4s ease-in-out infinite alternate}
 [data-profile=qualifications]::after{bottom:50px;width:140px;height:62px;z-index:2;
- background:{{img:veh_gunwagon}} center/contain no-repeat,radial-gradient(ellipse at 4% 90%,#e9c08aaa,transparent 40%);
+ background:{{img:veh_gunwagon}} center/contain no-repeat,radial-gradient(34px 12px at 4% 90%,#e9c08aaa,transparent);
  animation:drive-r 23s linear -4s infinite,bounce .5s ease-in-out infinite alternate}
 /* sky: a deffkopta buzzin' over */
 [data-profile=webring]::after{bottom:132px;width:120px;height:64px;z-index:3;background:{{img:veh_kopta}} center/contain no-repeat;
