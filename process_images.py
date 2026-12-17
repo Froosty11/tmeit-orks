@@ -20,6 +20,11 @@ WIKI = "https://static.wikia.nocookie.net/warhammer40k/images/"
 
 # source file -> path on the Warhammer 40k Fandom wiki image host
 SOURCES = {
+    "Wazdakka_Gutsmek.jpg": "a/a5/Wazdakka_Gutsmek.jpg",
+    "Speed_Freak_Warbike.jpg": "5/54/Speed_Freak_Warbike.jpg",
+    "Evil_Sunz_Trukk.png": "2/28/Evil_Sunz_Trukk.png",
+    "Evil_Sunz_Gun_Wagon.png": "2/2a/Evil_Sunz_Gun_Wagon.png",
+    "Deffkopta00.jpg": "9/93/Deffkopta00.jpg",
     "Evil_Sunz_Icon_updated.png": "e/ee/Evil_Sunz_Icon_updated.png",
     "ES_Banner.jpg": "d/dc/ES_Banner.jpg",
     "Evil_Sunz_Banner.jpg": "4/49/Evil_Sunz_Banner.jpg",
@@ -208,6 +213,21 @@ def main():
         if src not in cut:
             cut[src] = cut_white(load(src), thresh=40)
         save(fit(cut[src].crop(box), 200), f"grot_{n}")
+
+    # Vehicles for the desert window. crop_bottom trims miniature bases off.
+    for src, name, width, crop_bottom in [
+        ("Wazdakka_Gutsmek.jpg", "veh_wazdakka", 300, 0.18),
+        ("Speed_Freak_Warbike.jpg", "veh_speedfreak", 360, 0),
+        ("Evil_Sunz_Trukk.png", "veh_trukk", 360, 0),
+        ("Evil_Sunz_Gun_Wagon.png", "veh_gunwagon", 360, 0),
+        ("Deffkopta00.jpg", "veh_kopta", 300, 0.22),
+    ]:
+        raw = load(src)
+        raw = raw.crop((4, 4, raw.width - 4, raw.height - 4))  # some photos have a thin grey border
+        im = trim(cut_white(raw, thresh=36))
+        if crop_bottom:
+            im = trim(im.crop((0, 0, im.width, int(im.height * (1 - crop_bottom)))))
+        save(fit(im, width), name)
 
 if __name__ == "__main__":
     main()

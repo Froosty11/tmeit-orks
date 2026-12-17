@@ -523,7 +523,78 @@ def dags():
     return svg(64, 18, f"<rect width='64' height='3' fill='{INK}'/>{teeth}")
 
 
+def _ridge(width, base, points, rnd):
+    """Polyline path across the full width that starts and ends at the same height (tiles seamlessly)."""
+    d = f"M0 {base} L0 {points[0][1]}"
+    for x, y in points:
+        d += f" L{x} {y}"
+    return d + f" L{width} {points[0][1]} L{width} {base} Z"
+
+
+def desert_far():
+    """Far mesas and buttes, hazy purple-brown. Tiles horizontally (800 wide)."""
+    mesas = [(0, 96), (60, 96), (78, 52), (150, 50), (166, 96), (240, 98), (262, 70), (300, 68), (318, 96),
+             (420, 92), (436, 36), (470, 30), (520, 34), (540, 92), (640, 96), (668, 62), (700, 60), (712, 96), (800, 96)]
+    d = f"M0 140 " + " ".join(f"L{x} {y}" for x, y in mesas) + " L800 140 Z"
+    body = (
+        f"<path d='{d}' fill='#7a4a3a'/>"
+        "<path d='M78 52 L150 50 L152 58 L80 60Z M436 36 L520 34 L522 44 L438 46Z M262 70 L300 68 L302 75 L264 76Z' fill='#9a6450'/>"
+        "<rect y='96' width='800' height='44' fill='#8a5640'/>"
+        "<rect width='800' height='140' fill='#f0b070' opacity='.22'/>"
+    )
+    return svg(800, 140, body)
+
+
+def desert_mid():
+    """Dunes with ork scrap towers and glyph banners in silhouette. Tiles horizontally (600 wide)."""
+    sil = "#3b2314"
+    dunes = "M0 70 C60 50 120 52 180 66 S300 82 360 62 S480 46 540 60 S590 72 600 70 L600 110 L0 110 Z"
+    tower = (f"<path d='M70 66 L76 14 L82 14 L80 4 L96 6 L92 16 L98 16 L104 66 Z' fill='{sil}'/>"
+             f"<path d='M78 30 L100 28 M77 44 L102 42' stroke='#5a3622' stroke-width='3'/>"
+             f"<path d='M96 6 L120 10 L116 22 L96 20 Z' fill='#b3141c'/>")
+    wreck = (f"<path d='M300 74 L316 58 L352 56 L362 48 L380 50 L376 60 L396 62 L404 76 Z' fill='{sil}'/>"
+             f"<circle cx='322' cy='76' r='8' fill='{sil}'/><circle cx='384' cy='77' r='8' fill='{sil}'/>"
+             f"<path d='M362 48 L392 30' stroke='{sil}' stroke-width='5'/>")
+    poles = "".join(
+        f"<path d='M{x} 70 L{x + 2} {top}' stroke='{sil}' stroke-width='3'/><path d='M{x + 2} {top} l16 3 l-3 9 l-13 -2 Z' fill='{c}'/>"
+        for x, top, c in [(200, 30, "#b3141c"), (470, 36, "#e8b800"), (520, 26, "#b3141c")])
+    body = (
+        f"<path d='{dunes}' fill='#b8763d'/>"
+        "<path d='M0 84 C80 76 160 80 240 90 S420 96 600 84 L600 110 L0 110 Z' fill='#a5662f'/>"
+        + tower + wreck + poles
+    )
+    return svg(600, 110, body)
+
+
+def desert_road():
+    """Dirt road wiv tyre tracks and stones. Tiles horizontally (300 wide)."""
+    stones = "".join(f"<ellipse cx='{x}' cy='{y}' rx='{r}' ry='{r * .6:.1f}' fill='#7a4c26'/>"
+                     for x, y, r in [(20, 40, 3), (64, 48, 2), (118, 36, 2.5), (160, 50, 3.5), (214, 42, 2), (266, 52, 3)])
+    body = (
+        "<rect width='300' height='56' fill='#c88a4a'/>"
+        "<rect width='300' height='5' fill='#a5662f'/>"
+        "<path d='M0 22 H300 M0 27 H300' stroke='#9a5f2c' stroke-width='3' stroke-dasharray='9 5'/>"
+        "<path d='M0 38 H300 M0 43 H300' stroke='#9a5f2c' stroke-width='3' stroke-dasharray='9 5' stroke-dashoffset='6'/>"
+        + stones
+    )
+    return svg(300, 56, body)
+
+
+def glass_glare():
+    """Diagonal glare streaks and grime for the viewport glass."""
+    body = (
+        "<path d='M60 0 L140 0 L40 200 L-40 200 Z' fill='#fff' opacity='.07'/>"
+        "<path d='M170 0 L190 0 L90 200 L70 200 Z' fill='#fff' opacity='.06'/>"
+        "<path d='M0 0 L400 0 L400 200 L0 200 Z' fill='none' stroke='#000' stroke-width='40' opacity='.25'/>"
+    )
+    return svg(400, 200, body)
+
+
 ART = {
+    "desert_far": desert_far,
+    "desert_mid": desert_mid,
+    "desert_road": desert_road,
+    "glass_glare": glass_glare,
     "cables_a": cables_a,
     "cables_b": cables_b,
     "cable_plug": cable_plug,

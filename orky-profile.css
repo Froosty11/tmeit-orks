@@ -171,18 +171,55 @@ a:active,button:active,[role=button]:active{cursor:url("https://froosty11.github
 }
 @keyframes sway{50%{transform:rotate(2.5deg)}}
 
-/* ---------- footer: Kult of Speed + a warbike zoomin' past ---------- */
-[data-profile=footer]{position:relative;padding:22px 0 64px;overflow:hidden}
+/* ---------- footer: a viewport out onto da desert, full of Speed Freeks ---------- */
+[data-profile=footer]{position:relative;overflow:hidden;margin-top:6px;padding:14px 14px 220px;
+ border:18px solid transparent;border-image:var(--frame) 24 round;box-shadow:inset 0 0 30px #000c,5px 5px 0 #000a;
+ background:
+  url("https://froosty11.github.io/tmeit-orks/img/glass_glare.svg?v=1fa47faa") 0 0/100% 100% no-repeat,
+  url("https://froosty11.github.io/tmeit-orks/img/desert_road.svg?v=5d1be8c8") 0 100%/auto 56px repeat-x,
+  url("https://froosty11.github.io/tmeit-orks/img/desert_mid.svg?v=e83fb074") 0 calc(100% - 46px)/auto 110px repeat-x,
+  url("https://froosty11.github.io/tmeit-orks/img/desert_far.svg?v=7753828c") 0 calc(100% - 92px)/auto 140px repeat-x,
+  url("https://froosty11.github.io/tmeit-orks/img/evil_sun.webp?v=f2b97436") right 14% top 46%/110px no-repeat,
+  linear-gradient(#9c3c22,#d8743a 45%,#f3b562 75%,#f7d48a);
+ animation:desert 60s linear infinite}
+@keyframes desert{to{background-position:0 0,-2400px 100%,-1200px calc(100% - 46px),-800px calc(100% - 92px),right 14% top 46%,0 0}}
+
+/* signs bolted across da glass */
+[data-profile=qualifications],[data-profile=webring]>div{background:#0e0c0ad9;border:2px solid #000;outline:2px solid #5a4a32;
+ box-shadow:4px 4px 0 #0009;padding:8px 12px!important;border-radius:0}
+[data-profile=webring]{margin-top:12px!important}
 [data-profile=qualification]{font-family:var(--fh);text-transform:uppercase;font-size:.75rem!important;letter-spacing:.05em}
 [data-profile=qualification][data-has=true]{color:var(--g)!important}
-[data-profile=webring]{position:relative;padding-top:86px!important}
-[data-profile=webring]::before{content:"";position:absolute;top:0;left:50%;width:150px;height:81px;transform:translateX(-50%) rotate(-4deg);
- background:url("https://froosty11.github.io/tmeit-orks/img/kult_speed.webp?v=82e52985") center/contain no-repeat;filter:drop-shadow(0 0 1px var(--y)) drop-shadow(0 0 1px var(--y)) drop-shadow(3px 3px 0 #000)}
 [data-profile=webring-title]{font-family:var(--fh);color:var(--y)}
 [data-profile=webring-name]{color:var(--g)}
-[data-profile=footer]::after{content:"";position:absolute;bottom:4px;left:0;width:150px;height:80px;
- background:url("https://froosty11.github.io/tmeit-orks/img/bike.webp?v=20b1dd8f") center/contain no-repeat;filter:drop-shadow(3px 4px 0 #000a);animation:zoom 7s linear infinite}
-[data-profile=footer]::before{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--hazard) repeat-x 0 50%/auto 10px}
+
+/* traffic: back lane (small, slow) and front lane (big, fast), bouncin' and kickin' up dust */
+[data-profile=footer]::before,[data-profile=footer]::after,[data-profile=qualifications]::before,[data-profile=qualifications]::after,
+[data-profile=webring]::before,[data-profile=webring]::after{content:"";position:absolute;pointer-events:none;left:-200px;
+ filter:drop-shadow(3px 4px 2px #0007)}
+/* front lane */
+[data-profile=footer]::before{bottom:14px;width:150px;height:116px;z-index:4;
+ background:url("https://froosty11.github.io/tmeit-orks/img/veh_wazdakka.webp?v=132c15db") center/contain no-repeat,radial-gradient(ellipse at 92% 88%,#e9c08acc,transparent 42%);
+ animation:drive-l 9s linear -2s infinite,bounce .32s ease-in-out infinite alternate}
+[data-profile=footer]::after{bottom:10px;width:150px;height:80px;z-index:4;
+ background:url("https://froosty11.github.io/tmeit-orks/img/bike.webp?v=20b1dd8f") center/contain no-repeat,radial-gradient(ellipse at 6% 90%,#e9c08acc,transparent 40%);
+ animation:drive-r 7s linear -5s infinite,bounce .28s ease-in-out infinite alternate}
+[data-profile=webring]::before{bottom:6px;width:180px;height:98px;z-index:5;background:url("https://froosty11.github.io/tmeit-orks/img/veh_speedfreak.webp?v=4c3ea3fb") center/contain no-repeat;
+ animation:drive-l 6s linear -1s infinite,bounce .25s ease-in-out infinite alternate}
+/* back lane */
+[data-profile=qualifications]::before{bottom:46px;width:130px;height:84px;z-index:2;
+ background:url("https://froosty11.github.io/tmeit-orks/img/veh_trukk.webp?v=cf289298") center/contain no-repeat,radial-gradient(ellipse at 95% 90%,#e9c08aaa,transparent 40%);
+ animation:drive-l 17s linear -9s infinite,bounce .4s ease-in-out infinite alternate}
+[data-profile=qualifications]::after{bottom:50px;width:140px;height:62px;z-index:2;
+ background:url("https://froosty11.github.io/tmeit-orks/img/veh_gunwagon.webp?v=80b662f6") center/contain no-repeat,radial-gradient(ellipse at 4% 90%,#e9c08aaa,transparent 40%);
+ animation:drive-r 23s linear -4s infinite,bounce .5s ease-in-out infinite alternate}
+/* sky: a deffkopta buzzin' over */
+[data-profile=webring]::after{bottom:132px;width:120px;height:64px;z-index:3;background:url("https://froosty11.github.io/tmeit-orks/img/veh_kopta.webp?v=39ee34fa") center/contain no-repeat;
+ animation:drive-l 13s linear -7s infinite,hover 1.2s ease-in-out infinite alternate}
+@keyframes drive-l{from{left:100%}to{left:-200px}}
+@keyframes drive-r{from{left:-200px}to{left:100%}}
+@keyframes bounce{to{translate:0 -3px}}
+@keyframes hover{to{translate:0 -10px;rotate:-3deg}}
 
 /* ---------- popups ---------- */
 [aria-label="Count your patches"]>div,.fixed.border-primary,[data-slot=sheet-content],[data-slot=dialog-content],[data-slot=popover-content],[data-slot=dropdown-menu-content]{
@@ -198,5 +235,4 @@ html{scrollbar-color:var(--g) #15120e}
 @keyframes shake{25%{transform:translate(-1px,1px) rotate(-1deg)}50%{transform:translate(1px,-1px) rotate(1deg)}75%{transform:translate(-1px,-1px)}}
 @keyframes flame{to{background-position:-160px 100%,0 0}}
 @keyframes charge{50%{transform:translate(-8px,-6px) rotate(-3deg)}}
-@keyframes zoom{0%{transform:translateX(-170px)}55%,100%{transform:translateX(calc(100vw + 40px))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
