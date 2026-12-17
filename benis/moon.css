@@ -1,0 +1,294 @@
+@import url("https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&family=Courier+Prime:wght@400;700&family=VT323&display=swap");
+
+/* ============================================================
+   BENIS · EARTH TO LUNA
+   You are an astronaut on the Moon. Benis is asleep on Earth, behind you.
+   Move the pointer across the view to turn round. When Earth comes into
+   view, Benis wakes up and the rod goes through the Moon. It fires once.
+
+   How it works (no scripts on profile pages):
+   - The view is four stacked layers drawn by pseudo-elements of existing
+     profile elements, all the same 3585x1000 "world", repeated sideways so
+     the view wraps a full 360 degrees.
+   - Twelve invisible strips over the view (the ::after of headings and
+     labels further down the page) are the "mouse". Hovering a strip turns
+     the view by setting --c, the world x at the centre of the view.
+   - --fired latches: it switches on instantly and switches off only after
+     a delay of about eleven days, so the strike happens once per visit.
+   Images: froosty11.github.io/tmeit-orks/benis (NASA photos, public domain).
+   ============================================================ */
+
+@property --c { syntax: "<length>"; inherits: true; initial-value: 648px; }
+@property --fired { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --rv { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --rr { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+[data-profile="page"] {
+  --ink: #e9e6dd; --dim: #aab1bd; --panel: #15181d; --line: #2a2e35;
+  --paper: #ece4d0; --red: #c8102e; --blue: #1f3a7a; --gold: #d9b44a;
+  background: #0b0d10; color: var(--ink);
+  font-family: "Jost", "Futura", system-ui, sans-serif;
+  padding: 0 0 48px; border-radius: 10px; overflow: hidden;
+}
+
+/* air-to-ground loop, above the view */
+[data-profile="page"]::before {
+  content: "CAPCOM: GOOD MORNING, BENIS  ···  TRANQUILITY BASE HERE. THE EAGLE HAS LANDED  ···  HOUSTON, WE'VE HAD A PROBLEM";
+  display: block; padding: 4px 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: #0d1410; border-bottom: 1px solid #1f2a22;
+  font: 22px/1.3 "VT323", monospace; letter-spacing: .06em; color: #9cf29c; text-shadow: 0 0 6px #39ff6a55;
+}
+
+/* ---------- the view ---------- */
+
+[data-profile="root"] {
+  position: relative; container-type: inline-size;
+  max-width: 1100px !important; width: 100%; margin: 0 auto; padding: 650px 20px 0; box-sizing: border-box;
+  --c: 648px;   /* start facing away from Earth */
+  --fired: 0;
+  /* keep the last heading when the pointer leaves, and never un-fire */
+  transition: --c .5s cubic-bezier(.2,.7,.3,1) 999999s, --fired 0s 999999s;
+}
+[data-profile="root"] :is([data-profile="header"], [data-profile="identity"], [data-profile="badges"],
+  [data-profile="actions"], [data-profile="section"], [data-profile="section-header"],
+  [data-profile="details"], [data-profile="history"], [data-profile="footer"]) { position: static !important; }
+
+/* the four layers, all lined up on the same world position */
+[data-profile="root"]::before, [data-profile="root"]::after,
+[data-profile="header"]::before, [data-profile="header"]::after {
+  content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 620px; pointer-events: none;
+  background-repeat: repeat-x; background-size: 3585px 1000px;
+  background-position: calc(50cqw - var(--c)) -300px;
+  animation: moon-shake 2.6s .32s ease-in-out infinite;
+}
+/* 1: sky, stars, Earth and the ground (Apollo 17 panorama) */
+[data-profile="root"]::before { z-index: 0; background-image: url("https://froosty11.github.io/tmeit-orks/benis/img/world.jpg?v=1"); background-color: #000; }
+/* 2: crater and cracks, spreading out from the strike */
+[data-profile="header"]::before {
+  z-index: 1; background-image: url("https://froosty11.github.io/tmeit-orks/benis/img/cracks.svg?v=1");
+  --rr: calc(var(--fired) * 2000px); transition: --rr 2.6s .32s cubic-bezier(.2,.8,.3,1);
+  --hx: calc(50cqw - var(--c) + 2525px);
+  -webkit-mask-image: radial-gradient(circle at calc(var(--hx) - 3585px) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at var(--hx) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at calc(var(--hx) + 3585px) 600px, #000 var(--rr), #0000 var(--rr));
+  mask-image: radial-gradient(circle at calc(var(--hx) - 3585px) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at var(--hx) 600px, #000 var(--rr), #0000 var(--rr)), radial-gradient(circle at calc(var(--hx) + 3585px) 600px, #000 var(--rr), #0000 var(--rr));
+}
+/* 3: the rod from Earth, shooting down from the top when Benis wakes up */
+[data-profile="header"]::after {
+  z-index: 2; background-image: url("https://froosty11.github.io/tmeit-orks/benis/img/rod.svg?v=1");
+  --rv: calc(var(--fired) * 100%); transition: --rv .32s cubic-bezier(.55,0,1,.45);
+  clip-path: inset(0 0 calc(100% - var(--rv)) 0);
+}
+/* 4: the astronaut and rover on top of the cracks, plus the helmet visor */
+[data-profile="root"]::after {
+  z-index: 3;
+  background-image: radial-gradient(ellipse 78% 88% at 50% 50%, #0000 58%, #00000099 86%, #000 100%), url("https://froosty11.github.io/tmeit-orks/benis/img/cutouts.png?v=1");
+  background-size: 100% 100%, 3585px 1000px; background-repeat: no-repeat, repeat-x;
+  background-position: 0 0, calc(50cqw - var(--c)) -300px;
+}
+@keyframes moon-shake {
+  0%, 50%, 100% { translate: 0 0; }
+  8%  { translate: calc(var(--fired) * -4px) calc(var(--fired) * 2px); }
+  16% { translate: calc(var(--fired) * 4px) calc(var(--fired) * -2px); }
+  24% { translate: calc(var(--fired) * -3px) calc(var(--fired) * 1px); }
+  32% { translate: calc(var(--fired) * 2px) calc(var(--fired) * -1px); }
+  40% { translate: calc(var(--fired) * -1px) calc(var(--fired) * 1px); }
+}
+
+/* suit readout */
+[data-profile="name"]::before, [data-profile="badges"]::before, [data-profile="identity"]::before,
+[data-profile="identity"]::after, [data-profile="actions"]::before {
+  position: absolute; z-index: 5; pointer-events: none; white-space: nowrap;
+  font: 14px/1.3 "Courier Prime", monospace; letter-spacing: 0; text-transform: none; color: var(--ink);
+  text-shadow: 0 0 6px #000, 0 0 2px #000;
+}
+[data-profile="name"]::before { content: "EVA-1 · TAURUS–LITTROW · CDR: YOU"; top: 18px; left: 24px; }
+[data-profile="badges"]::before { content: "HDG 065° · O₂ 94% · SUIT 3.8 PSI"; top: 18px; right: 24px; }
+[data-profile="identity"]::before { content: "Move the pointer across the view to look around. Something is behind you."; top: 584px; left: 24px; color: #c9d0da; white-space: normal; max-width: 52%; }
+[data-profile="identity"]::after, [data-profile="actions"]::before {
+  top: 584px; right: 24px; font-weight: 700; letter-spacing: .08em; color: #ff8a7a;
+  animation: moon-blink 1s steps(2) infinite;
+}
+[data-profile="identity"]::after { content: "CAPCOM: LOOK BEHIND YOU"; opacity: calc(1 - var(--fired)); }
+[data-profile="actions"]::before { content: "MASTER ALARM · BENIS HAS WOKEN UP"; opacity: var(--fired); }
+@keyframes moon-blink { 50% { color: #ff8a7a40; } }
+
+/* twelve hover strips across the view: left edge to right edge is one full turn */
+:is(
+  [data-profile="name"],
+  [data-profile="root"] > [data-profile="section"]:nth-child(2) [data-profile="section-title"],
+  [data-profile="root"] > [data-profile="section"]:nth-child(3) [data-profile="section-title"],
+  [data-profile="root"] > [data-profile="section"]:nth-child(4) [data-profile="section-title"],
+  [data-profile="root"] > [data-profile="section"]:nth-child(5) [data-profile="section-title"],
+  [data-profile="detail-label"]:nth-of-type(1), [data-profile="detail-label"]:nth-of-type(2),
+  [data-profile="detail-label"]:nth-of-type(3), [data-profile="detail-label"]:nth-of-type(4),
+  [data-profile="history-item"]:nth-child(1), [data-profile="history-item"]:nth-child(2),
+  [data-profile="badges"])::after {
+  content: ""; position: absolute; top: 0; height: 620px; width: calc(100% / 12); z-index: 6;
+  pointer-events: auto; cursor: crosshair; background: none; border: 0;
+}
+[data-profile="name"]::after { left: 0; }
+[data-profile="root"] > [data-profile="section"]:nth-child(2) [data-profile="section-title"]::after { left: calc(100% * 1 / 12); }
+[data-profile="root"] > [data-profile="section"]:nth-child(3) [data-profile="section-title"]::after { left: calc(100% * 2 / 12); }
+[data-profile="root"] > [data-profile="section"]:nth-child(4) [data-profile="section-title"]::after { left: calc(100% * 3 / 12); }
+[data-profile="root"] > [data-profile="section"]:nth-child(5) [data-profile="section-title"]::after { left: calc(100% * 4 / 12); }
+[data-profile="detail-label"]:nth-of-type(1)::after { left: calc(100% * 5 / 12); }
+[data-profile="detail-label"]:nth-of-type(2)::after { left: calc(100% * 6 / 12); }
+[data-profile="detail-label"]:nth-of-type(3)::after { left: calc(100% * 7 / 12); }
+[data-profile="detail-label"]:nth-of-type(4)::after { left: calc(100% * 8 / 12); }
+[data-profile="history-item"]:nth-child(1)::after { left: calc(100% * 9 / 12); }
+[data-profile="history-item"]:nth-child(2)::after { left: calc(100% * 10 / 12); }
+[data-profile="badges"]::after { left: calc(100% * 11 / 12); }
+
+/* turning: each strip faces one twelfth of the way round */
+[data-profile="root"]:has(:is(
+  [data-profile="name"], [data-profile="section-title"], [data-profile="detail-label"],
+  [data-profile="history-item"], [data-profile="badges"]):hover) {
+  transition: --c .5s cubic-bezier(.2,.7,.3,1), --fired 0s 999999s;
+}
+[data-profile="root"]:has([data-profile="name"]:hover) { --c: -995px; }
+[data-profile="root"]:has(> [data-profile="section"]:nth-child(2) [data-profile="section-title"]:hover) { --c: -696px; }
+[data-profile="root"]:has(> [data-profile="section"]:nth-child(3) [data-profile="section-title"]:hover) { --c: -398px; }
+[data-profile="root"]:has(> [data-profile="section"]:nth-child(4) [data-profile="section-title"]:hover) { --c: -99px; }
+[data-profile="root"]:has(> [data-profile="section"]:nth-child(5) [data-profile="section-title"]:hover) { --c: 200px; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(1):hover) { --c: 499px; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(2):hover) { --c: 797px; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(3):hover) { --c: 1096px; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(4):hover) { --c: 1395px; }
+[data-profile="root"]:has([data-profile="history-item"]:nth-child(1):hover) { --c: 1694px; }
+[data-profile="root"]:has([data-profile="history-item"]:nth-child(2):hover) { --c: 1992px; }
+[data-profile="root"]:has([data-profile="badges"]:hover) { --c: 2291px; }
+/* the two strips at the edges face Earth: Benis wakes up */
+[data-profile="root"]:has(:is([data-profile="name"], [data-profile="badges"]):hover) {
+  --fired: 1; transition: --c .5s cubic-bezier(.2,.7,.3,1), --fired 0s;
+}
+/* compass heading for each strip */
+[data-profile="root"]:has([data-profile="name"]:hover) [data-profile="badges"]::before { content: "HDG 260° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has(> [data-profile="section"]:nth-child(2) [data-profile="section-title"]:hover) [data-profile="badges"]::before { content: "HDG 290° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has(> [data-profile="section"]:nth-child(3) [data-profile="section-title"]:hover) [data-profile="badges"]::before { content: "HDG 320° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has(> [data-profile="section"]:nth-child(4) [data-profile="section-title"]:hover) [data-profile="badges"]::before { content: "HDG 350° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has(> [data-profile="section"]:nth-child(5) [data-profile="section-title"]:hover) [data-profile="badges"]::before { content: "HDG 020° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(1):hover) [data-profile="badges"]::before { content: "HDG 050° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(2):hover) [data-profile="badges"]::before { content: "HDG 080° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(3):hover) [data-profile="badges"]::before { content: "HDG 110° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="detail-label"]:nth-of-type(4):hover) [data-profile="badges"]::before { content: "HDG 140° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="history-item"]:nth-child(1):hover) [data-profile="badges"]::before { content: "HDG 170° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="history-item"]:nth-child(2):hover) [data-profile="badges"]::before { content: "HDG 200° · O₂ 94% · SUIT 3.8 PSI"; }
+[data-profile="root"]:has([data-profile="badges"]:hover) [data-profile="badges"]::before { content: "HDG 230° · O₂ 94% · SUIT 3.8 PSI"; }
+
+/* ---------- crew card ---------- */
+
+[data-profile="header"] {
+  gap: 24px 32px !important; align-items: center !important; flex-wrap: wrap;
+  padding: 26px 30px !important; background: var(--panel); border: 1px solid var(--line); border-top: 6px solid var(--red);
+  border-radius: 0 !important;
+}
+[data-profile="avatar"] { border-radius: 50% !important; box-shadow: 0 0 0 6px var(--ink), 0 0 0 9px var(--gold), 0 12px 30px #000a; }
+/* the mission patch, stitched onto the avatar */
+[data-profile="avatar"]::after {
+  content: ""; position: absolute; right: -26px; bottom: -18px; width: 78px; height: 78px; z-index: 2; pointer-events: none;
+  background: url("https://froosty11.github.io/tmeit-orks/benis/img/patch.svg?v=1") center / contain no-repeat;
+  filter: drop-shadow(0 4px 8px #000a);
+}
+[data-profile="name"] {
+  font-family: "Jost", "Futura", sans-serif !important; font-weight: 700 !important; font-size: clamp(44px, 7cqw, 76px) !important;
+  line-height: .95 !important; letter-spacing: .06em; text-transform: uppercase; color: #fff !important;
+}
+[data-profile="membership"] {
+  font-family: "Courier Prime", monospace !important; letter-spacing: .08em; text-transform: uppercase;
+  background: var(--blue) !important; color: #fff !important; border: 1px solid var(--gold) !important; border-radius: 3px !important;
+}
+[data-profile="actions"] [data-slot="button"] {
+  font-family: "Jost", sans-serif !important; font-weight: 700 !important; letter-spacing: .16em; text-transform: uppercase;
+  background: #0b0d10 !important; color: var(--ink) !important; border: 2px solid #5b6270 !important; border-radius: 4px !important; min-height: 36px;
+}
+[data-profile="actions"] [data-slot="button"]:hover { background: var(--red) !important; border-color: var(--red) !important; color: #fff !important; }
+
+/* ---------- sections ---------- */
+
+[data-profile="section"] {
+  background: var(--panel) !important; border: 1px solid var(--line) !important; border-radius: 0 !important; color: var(--ink);
+}
+[data-profile="section-title"] {
+  font-family: "Jost", sans-serif !important; font-weight: 700 !important; font-size: 20px !important;
+  letter-spacing: .2em; text-transform: uppercase; color: #fff !important;
+}
+[data-profile="section-header"]::after {
+  margin-left: auto; align-self: center; font: 13px "Courier Prime", monospace; color: var(--dim);
+}
+[data-profile="section"]:has([data-slot="skeleton"], img) [data-profile="section-header"]::after { content: "HASSELBLAD PRINTS"; }
+[data-profile="section"]:has([data-profile="section-header"] [data-slot="button"]) [data-profile="section-header"]::after { content: none; }
+
+/* About: a flight data file checklist page */
+[data-profile="section"]:has([data-profile="details"]) {
+  background: var(--paper) !important; color: #1d1d1b !important; border: 0 !important;
+  box-shadow: 0 12px 30px #000a; padding-left: 52px !important;
+  background-image: radial-gradient(circle at 24px 40px, #0b0d10 7px, #0000 8px), radial-gradient(circle at 24px calc(100% - 40px), #0b0d10 7px, #0000 8px) !important;
+}
+[data-profile="section"]:has([data-profile="details"]) [data-profile="section-header"] { border-bottom: 2px solid #1d1d1b; padding-bottom: 6px; }
+[data-profile="section"]:has([data-profile="details"]) [data-profile="section-title"] { color: #1d1d1b !important; }
+[data-profile="section"]:has([data-profile="details"]) [data-profile="section-header"]::after { content: "FLIGHT DATA FILE · CREW DATA"; color: var(--red); }
+[data-profile="details"] { font-family: "Courier Prime", monospace !important; font-size: 16px; }
+[data-profile="detail-label"] { font-weight: 700; color: #1d1d1b !important; text-transform: uppercase; border-bottom: 1px dotted #1d1d1b66; }
+[data-profile="detail-value"] { color: #1d1d1b !important; border-bottom: 1px dotted #1d1d1b66; }
+[data-profile="details"] a { color: var(--blue) !important; }
+
+/* Upcoming shifts: a mission control console */
+[data-profile="section"]:has([data-profile="shifts-empty"]) { background: #2a2d31 !important; border-radius: 6px !important; }
+[data-profile="shifts-empty"] {
+  margin: 0; padding: 18px 20px !important; border-radius: 14px; text-align: left !important;
+  background: repeating-linear-gradient(0deg, #00000033 0 1px, #0000 1px 3px), radial-gradient(ellipse at center, #13231a, #070d09 80%) !important;
+  box-shadow: inset 0 0 30px #000, 0 0 0 4px var(--panel);
+  font: 24px/1.25 "VT323", monospace !important; color: #9cf29c !important; text-shadow: 0 0 6px #39ff6a66;
+  text-transform: uppercase; white-space: pre-line;
+}
+[data-profile="shifts-empty"]::before { content: "> "; }
+[data-profile="shifts-empty"]::after { content: "\A> CAPCOM: BENIS JUST WOKE UP. GIVE HIM A MINUTE.\A> ASTRONAUTS, STAY IN THE LM."; }
+
+/* History: mission log */
+[data-profile="section"]:has([data-profile="history"]) { background: var(--paper) !important; color: #1d1d1b !important; border: 0 !important; box-shadow: 0 12px 30px #000a; }
+[data-profile="section"]:has([data-profile="history"]) [data-profile="section-header"] { border-bottom: 2px solid #1d1d1b; padding-bottom: 6px; }
+[data-profile="section"]:has([data-profile="history"]) [data-profile="section-title"] { color: #1d1d1b !important; }
+[data-profile="section"]:has([data-profile="history"]) [data-profile="section-header"]::after { content: "MISSION LOG"; color: var(--red); }
+[data-profile="history"] { font-family: "Courier Prime", monospace !important; font-size: 16px; }
+[data-profile="history-item"] { border-bottom: 1px dotted #1d1d1b66; color: #1d1d1b !important; }
+[data-profile="history-value"] { font-weight: 700; color: #1d1d1b !important; display: inline-flex; align-items: center; gap: 10px; }
+[data-profile="history-value"]::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--gold); flex: none; }
+[data-profile="history-item"] + [data-profile="history-item"] [data-profile="history-value"]::before { background: var(--blue); }
+[data-profile="history-dates"] { color: #3b3a36 !important; }
+
+/* ---------- footer: a plaque left on the Moon ---------- */
+
+[data-profile="footer"] { border: 0 !important; background: none !important; }
+[data-profile="footer"]::before {
+  content: "HERE BENIS HERTING WOKE UP\A and put a hole in the Moon, from all the way down on Earth, before breakfast.\A May the spirit of peace in which he rose be reflected in the lives of all marshals.";
+  display: block; white-space: pre-line; text-align: center; margin: 0 auto 22px; max-width: 620px; padding: 22px 28px;
+  background: linear-gradient(135deg, #d9dcdf, #9ea3a8 45%, #e3e5e7 55%, #8e9398); border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #6d7277, 0 12px 30px #000a; color: #1d1f22; font: 17px/1.45 "Jost", sans-serif;
+}
+[data-profile="footer"]::first-line { font-weight: 700; letter-spacing: .22em; }
+[data-profile="qualification"] { font-family: "Courier Prime", monospace; color: var(--ink) !important; background: var(--panel); border: 1px solid var(--line); padding: 3px 10px; border-radius: 3px; }
+[data-profile="webring"] { border: 1px solid var(--line) !important; background: var(--panel) !important; border-radius: 0 !important; font-family: "Courier Prime", monospace; }
+[data-profile="webring"] a { color: var(--ink) !important; }
+
+/* ---------- mission archive: real Apollo photographs ---------- */
+
+[data-profile="page"]::after {
+  content: "MISSION ARCHIVE  ·  Apollo 8 Earthrise · Apollo 11 liftoff, Aldrin and bootprint · Apollo 17 Cernan  ·  NASA (public domain)";
+  display: block; max-width: 1060px; margin: 28px auto 0; box-sizing: border-box; height: 268px; padding: 18px 20px;
+  background-color: var(--panel); border: 1px solid var(--line);
+  font: 13px/1.3 "Courier Prime", monospace; color: var(--dim); letter-spacing: .04em;
+  background-image:
+    url("https://froosty11.github.io/tmeit-orks/benis/img/earthrise.jpg?v=1"),
+    url("https://froosty11.github.io/tmeit-orks/benis/img/liftoff.jpg?v=1"),
+    url("https://froosty11.github.io/tmeit-orks/benis/img/aldrin.jpg?v=1"),
+    url("https://froosty11.github.io/tmeit-orks/benis/img/bootprint.jpg?v=1"),
+    url("https://froosty11.github.io/tmeit-orks/benis/img/cernan.jpg?v=1");
+  background-repeat: no-repeat; background-origin: content-box;
+  background-size: calc((100% - 64px) / 5) 190px;
+  background-position: 0% 36px, 25% 36px, 50% 36px, 75% 36px, 100% 36px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-profile="root"]::before, [data-profile="root"]::after, [data-profile="header"]::before, [data-profile="header"]::after,
+  [data-profile="identity"]::after, [data-profile="actions"]::before { animation: none; }
+  [data-profile="header"]::before, [data-profile="header"]::after { transition: none; }
+}
