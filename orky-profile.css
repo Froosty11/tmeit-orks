@@ -178,9 +178,7 @@ a:active,button:active,[role=button]:active{cursor:url("https://froosty11.github
  background:
   url("https://froosty11.github.io/tmeit-orks/img/glass_glare.svg?v=1fa47faa") 0 0/100% 100% no-repeat,
   url("https://froosty11.github.io/tmeit-orks/img/px_desert.png?v=2b5d686e") calc(50% + 1080px) 100%/2880px 240px no-repeat,
-  linear-gradient(#2e0f09,#7a2a1a);
- animation:road .44s steps(4) infinite}
-@keyframes road{to{background-position:0 0,calc(50% - 1800px) 100%,0 0}}
+  linear-gradient(#2e0f09,#7a2a1a)}
 
 /* signs bolted across da glass */
 [data-profile=qualifications],[data-profile=webring]>div{background:#0e0c0ad9;border:2px solid #000;outline:2px solid #5a4a32;
