@@ -171,7 +171,7 @@ STORE = "https://www.warhammer.com/app/resources/catalog/product/threeSixty/"
 # SteelJoe (deviantart.com/steeljoe) pixel art
 STEELJOE = {
     "Pixel_WAAAAAAAAAgon.gif": "https://www.deviantart.com/steeljoe/art/Pixel-WAAAAAAAAAgon-644482364",
-    "Pixel_StompAAAAA.png": "https://www.deviantart.com/steeljoe/art/Pixel-StompAAAAA-794620996",
+    "Pixel_StompAAAAA.gif": "https://www.deviantart.com/steeljoe/art/Pixel-StompAAAAA-794620996",
 }
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
@@ -182,11 +182,17 @@ def fetch(url, dest, referer):
 
 
 def fetch_steeljoe(name, page):
-    """Resolve the full image through DeviantArt's public RSS feed (media URLs are signed)."""
+    """Download the original file. The deviation page links the full GIF (the RSS feed only has a
+    still PNG preview for some of them); fall back to the RSS media URL."""
     dest = SRC / name
     if dest.exists():
         return dest
     import html, re, urllib.request
+    page_html = urllib.request.urlopen(urllib.request.Request(page, headers={"User-Agent": UA})).read().decode()
+    original = re.search(r'https://[^"]*?\.gif\?token=[^"]*', page_html) if name.endswith(".gif") else None
+    if original:
+        fetch(original.group(0).replace("\\u0026", "&"), dest, "https://www.deviantart.com/")
+        return dest
     feed = urllib.request.urlopen(urllib.request.Request(
         "https://backend.deviantart.com/rss.xml?type=deviation&q=" + urllib.request.quote(page), headers={"User-Agent": UA})).read().decode()
     url = html.unescape(re.search(r'<media:content url="([^"]+)"[^>]*medium="image"', feed).group(1))
@@ -231,13 +237,13 @@ def desert_backdrop(sun):
             for x in range(W):   # checker-dither the last row of each band into the next
                 last_row = int((y + 1) / band) != i
                 d.point((x, y), sky[nxt] if last_row and (x + y) % 2 else sky[i])
-        im.alpha_composite(sun, (178, 3))
+        im.alpha_composite(sun, (112, 3))
         # far mesas + buttes
         d.polygon([(0, 30), (14, 30), (18, 22), (40, 21), (44, 30), (70, 31), (76, 26), (88, 26), (92, 31), (130, 32),
                    (136, 19), (160, 18), (166, 31), (196, 31), (200, 25), (214, 25), (218, 31), (240, 30), (240, HZ), (0, HZ)], fill=(110, 58, 46))
         d.line([(18, 22), (40, 21)], fill=(150, 84, 60)); d.line([(136, 19), (160, 18)], fill=(150, 84, 60))
         # scrap towers wiv glyph banners on the horizon
-        for x, h, flag in ((52, 12, (193, 18, 31)), (108, 8, (232, 184, 0)), (222, 10, (193, 18, 31))):
+        for x, h, flag in ((40, 12, (193, 18, 31)), (96, 8, (232, 184, 0)), (150, 10, (193, 18, 31))):
             d.rectangle([x, HZ - h, x + 2, HZ], fill=(58, 34, 22))
             d.line([(x - 2, HZ - h + 3), (x + 4, HZ - h + 2)], fill=(58, 34, 22))
             d.rectangle([x + 3, HZ - h, x + 7, HZ - h + 3], fill=flag)
@@ -251,30 +257,36 @@ def desert_backdrop(sun):
         for _ in range(260):   # pebbles and grit (same every frame)
             x, y = rnd.randrange(W), rnd.randrange(HZ + 1, H)
             d.point((x, y), rnd.choice([(168, 104, 54), (150, 92, 48), (226, 176, 110)]))
-        for x0, y0, r in ((20, 46, 14), (215, 50, 18), (6, 64, 10), (232, 70, 12)):   # dunes
+        for x0, y0, r in ((30, 42, 14), (150, 76, 16), (208, 70, 22), (232, 46, 8)):   # dunes
             d.ellipse([x0 - r, y0 - r // 3, x0 + r, y0 + r // 3], fill=(178, 112, 58))
-        # road in perspective
-        cx, bl, br = 120, 50, 190
-        d.polygon([(cx - 1, HZ), (cx + 1, HZ), (br, H), (bl, H)], fill=(132, 86, 48))
-        d.line([(cx - 1, HZ), (bl, H)], fill=(98, 60, 32)); d.line([(cx + 1, HZ), (br, H)], fill=(98, 60, 32))
-        # centre dashes: world depth s, screen y = HZ + K / s; dashes every 3 units, shifted per frame
+        # road in perspective: vanishing point top right, sweeping down to the bottom-left corner
+        VX, NL, NR, NC = 214, -230, 70, -80          # vanishing x, near left/right edge, near centre (shallow, like the battlewagon)
+        d.polygon([(VX - 1, HZ), (VX + 1, HZ), (NR, H), (NL, H)], fill=(132, 86, 48))
+        d.line([(VX - 1, HZ), (NL, H)], fill=(98, 60, 32)); d.line([(VX + 1, HZ), (NR, H)], fill=(98, 60, 32))
+        # centre dashes: world depth s -> screen fraction f = (K / s) / (H - HZ); shifted per frame
         K = (H - HZ) * 2.0
         s = 2.0 - 0.75 * k
         while s < 60:
-            for a, b in ((s, s + 1.4),):
-                if a <= 0.5:
-                    continue
-                y0, y1 = HZ + K / b, HZ + K / a
-                if y1 > H + 4:
-                    continue
-                w = max(0.5, 3.0 * (min(y1, H) - HZ) / (H - HZ))
-                d.polygon([(cx - w / 2, y0), (cx + w / 2, y0), (cx + w, min(y1, H)), (cx - w, min(y1, H))], fill=(232, 196, 120))
+            a, b = s, s + 1.4
+            if a > 0.5:
+                f0, f1 = min(1.2, K / b / (H - HZ)), min(1.2, K / a / (H - HZ))
+                pts = []
+                for f, sgn in ((f0, -1), (f0, 1), (f1, 1), (f1, -1)):
+                    x = VX + (NC - VX) * f
+                    y = HZ + (H - HZ) * f
+                    w = 0.5 + 2.6 * f
+                    pts.append((x + sgn * w, y))
+                d.polygon(pts, fill=(232, 196, 120))
             s += 3.0
-        # roadside skull posts and a wreck
-        for x, y, h in ((70, 47, 6), (168, 47, 6), (40, 60, 11), (200, 60, 11)):
-            d.rectangle([x, y - h, x + max(1, h // 5), y], fill=(70, 42, 26))
-            d.rectangle([x - 1, y - h - 2, x + max(2, h // 4), y - h], fill=(230, 222, 200))
-        d.polygon([(4, 52), (12, 47), (26, 47), (32, 52)], fill=(70, 46, 30)); d.ellipse([7, 50, 13, 55], fill=(40, 28, 20))
+        # roadside skull posts along both verges
+        for f in (0.22, 0.5, 0.85):
+            y = HZ + (H - HZ) * f
+            h = max(3, int(12 * f))
+            for x in (VX + (NL - VX) * f - 4 - 6 * f, VX + (NR - VX) * f + 4 + 6 * f):
+                d.rectangle([x, y - h, x + max(1, h // 5), y], fill=(70, 42, 26))
+                d.rectangle([x - 1, y - h - 2, x + max(2, h // 4), y - h], fill=(230, 222, 200))
+        # wreck in the sand on the right
+        d.polygon([(178, 62), (188, 56), (206, 56), (214, 62)], fill=(70, 46, 30)); d.ellipse([182, 60, 189, 66], fill=(40, 28, 20))
         frames.append(im)
     # frames side by side: only the centred frame is ever inside the window, so nothing flickers
     sheet = Image.new("RGBA", (W * 4, H))
@@ -296,10 +308,31 @@ def pixel_window():
     frames[0].save(path, save_all=True, append_images=frames[1:], duration=70, loop=0, lossless=True, method=6)
     print(f"px_battlewagon {frames[0].width}x{frames[0].height} x{len(frames)} frames {path.stat().st_size / 1024:.1f} KB")
 
-    stompa = trim(Image.open(fetch_steeljoe("Pixel_StompAAAAA.png", STEELJOE["Pixel_StompAAAAA.png"])).convert("RGBA"))
-    stompa = fit(stompa, h=300)
-    stompa.save(OUT / "px_stompa.webp", "WEBP", quality=90, method=6)
-    print(f"px_stompa      {stompa.width}x{stompa.height}")
+    # SteelJoe's animated Stompa (100 frames, firing) -> animated WebP at 2x its on-screen size
+    gif = Image.open(fetch_steeljoe("Pixel_StompAAAAA.gif", STEELJOE["Pixel_StompAAAAA.gif"]))
+    frames = [f.convert("RGBA") for f in ImageSequence.Iterator(gif)]
+    box = frames[0].getbbox()
+    for f in frames[1:]:
+        b = f.getbbox()
+        box = (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
+    frames = [fit(f.crop(box), h=300) for f in frames]
+    path = OUT / "px_stompa.webp"
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=70, loop=0, quality=82, method=6)
+    print(f"px_stompa      {frames[0].width}x{frames[0].height} x{len(frames)} frames {path.stat().st_size / 1024:.1f} KB")
+
+    # two animated warbikes supplied by Frosse (src/warbike_*.gif, already transparent)
+    for n in (1, 2):
+        gif = Image.open(ROOT / "src" / f"warbike_{n}.gif")
+        frames = [f.convert("RGBA") for f in ImageSequence.Iterator(gif)]
+        dur = gif.info.get("duration", 160)
+        box = frames[0].getbbox()
+        for f in frames[1:]:
+            b = f.getbbox()
+            box = (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
+        frames = [f.crop(box) for f in frames]
+        path = OUT / f"px_warbike{n}.webp"
+        frames[0].save(path, save_all=True, append_images=frames[1:], duration=dur, loop=0, lossless=True, method=6)
+        print(f"px_warbike{n}    {frames[0].width}x{frames[0].height} x{len(frames)} {path.stat().st_size / 1024:.0f} KB")
 
     sun = fit(trim(cut_white(load("Evil_Sunz_Icon_updated.png"))), 22)
     sun = sun.quantize(colors=12, dither=Image.Dither.NONE).convert("RGBA")
