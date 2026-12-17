@@ -168,11 +168,6 @@ def ork_hand_cursor(name, pose, cuff, sparks=False):
 # ---------------------------------------------------------------------------
 STORE = "https://www.warhammer.com/app/resources/catalog/product/threeSixty/"
 # (store turntable frame, output name, sprite width, fraction of height to cut off the bottom for the base)
-KITS = [
-    ("99120103128_WH40kOrksWazdakkaGutsmekOTT1360/01-04.jpg", "px_wazdakka", 160, 0.22),
-    ("99120103138_WH40kOrksWarbikers2026OTT3360/01-02.jpg", "px_warbiker_a", 142, 0.26),
-    ("99120103138_WH40kOrksWarbikers2026OTT3360/01-03.jpg", "px_warbiker_b", 142, 0.26),
-]
 # SteelJoe (deviantart.com/steeljoe) pixel art
 STEELJOE = {
     "Pixel_WAAAAAAAAAgon.gif": "https://www.deviantart.com/steeljoe/art/Pixel-WAAAAAAAAAgon-644482364",
@@ -222,7 +217,7 @@ def save_png(im, name):
 
 
 def desert_backdrop(sun):
-    """240x80 pixel-art desert, 4 frames stacked vertically (road dashes rush toward the camera)."""
+    """240x80 pixel-art desert, 4 frames side by side (road dashes rush toward the camera)."""
     W, H, HZ = 240, 80, 36
     sky = [(122, 42, 26), (156, 60, 34), (185, 78, 40), (208, 106, 51), (224, 138, 64), (237, 166, 83), (243, 192, 106), (246, 212, 135)]
     frames = []
@@ -281,22 +276,14 @@ def desert_backdrop(sun):
             d.rectangle([x - 1, y - h - 2, x + max(2, h // 4), y - h], fill=(230, 222, 200))
         d.polygon([(4, 52), (12, 47), (26, 47), (32, 52)], fill=(70, 46, 30)); d.ellipse([7, 50, 13, 55], fill=(40, 28, 20))
         frames.append(im)
-    sheet = Image.new("RGBA", (W, H * 4))
+    # frames side by side: only the centred frame is ever inside the window, so nothing flickers
+    sheet = Image.new("RGBA", (W * 4, H))
     for k, f in enumerate(frames):
-        sheet.paste(f, (0, H * k))
+        sheet.paste(f, (W * k, 0))
     return sheet
 
 
 def pixel_window():
-    # 2026 kits from the official store's 360-degree turntables, pixelised
-    for frame, name, width, crop_bottom in KITS:
-        src = SRC / (name + ".jpg")
-        fetch(STORE + frame + "?fm=jpg&w=1400", src, "https://www.warhammer.com/")
-        im = trim(cut_white(Image.open(src), thresh=18))
-        if crop_bottom:
-            im = trim(im.crop((0, 0, im.width, int(im.height * (1 - crop_bottom)))))
-        save_png(pixelize(im, width), name)
-
     # SteelJoe's animated battlewagon -> animated WebP cropped to its moving parts
     gif = Image.open(fetch_steeljoe("Pixel_WAAAAAAAAAgon.gif", STEELJOE["Pixel_WAAAAAAAAAgon.gif"]))
     frames = [f.convert("RGBA") for f in ImageSequence.Iterator(gif)]

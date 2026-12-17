@@ -177,10 +177,10 @@ a:active,button:active,[role=button]:active{cursor:url("https://froosty11.github
  border:18px solid transparent;border-image:var(--frame) 24 round;box-shadow:inset 0 0 30px #000c,5px 5px 0 #000a;
  background:
   url("https://froosty11.github.io/tmeit-orks/img/glass_glare.svg?v=1fa47faa") 0 0/100% 100% no-repeat,
-  url("https://froosty11.github.io/tmeit-orks/img/px_desert.png?v=0d7f8707") center bottom -720px/720px 960px no-repeat,
+  url("https://froosty11.github.io/tmeit-orks/img/px_desert.png?v=f1e70a62") calc(50% + 1080px) 100%/2880px 240px no-repeat,
   linear-gradient(#2e0f09,#7a2a1a);
  animation:road .44s steps(4) infinite}
-@keyframes road{to{background-position:0 0,center bottom 240px,0 0}}
+@keyframes road{to{background-position:0 0,calc(50% - 1800px) 100%,0 0}}
 
 /* signs bolted across da glass */
 [data-profile=qualifications],[data-profile=webring]>div{background:#0e0c0ad9;border:2px solid #000;outline:2px solid #5a4a32;
@@ -191,20 +191,23 @@ a:active,button:active,[role=button]:active{cursor:url("https://froosty11.github
 [data-profile=webring-title]{font-family:var(--fh);color:var(--y)}
 [data-profile=webring-name]{color:var(--g)}
 
-/* traffic: everyfing comes from da vanishing point and grows as it charges past */
-[data-profile=footer]::before,[data-profile=footer]::after,
+/* traffic: everyfing comes from da vanishing point and grows as it charges past.
+   Battlewagon by SteelJoe; da rest traced from Games Workshop kit photos by trace_kits.py */
+[data-profile=footer]::before,[data-profile=footer]::after,[data-profile=webring-title]::after,
 [data-profile=webring]::before,[data-profile=webring]::after{content:"";position:absolute;pointer-events:none}
 [data-profile=qualifications]::before,[data-profile=qualifications]::after{content:"";position:absolute;pointer-events:none}
-[data-profile=footer]::before,[data-profile=footer]::after,[data-profile=qualifications]::before,[data-profile=qualifications]::after{
- left:50%;bottom:128px;transform-origin:50% 100%;opacity:0;filter:drop-shadow(0 6px 3px #0008)}
+[data-profile=footer]::before,[data-profile=footer]::after,[data-profile=qualifications]::before,[data-profile=qualifications]::after,
+[data-profile=webring-title]::after{left:50%;bottom:128px;transform-origin:50% 100%;opacity:0;filter:drop-shadow(0 6px 3px #0008)}
 [data-profile=footer]::before{width:340px;height:221px;--end-x:42%;image-rendering:auto;
  background:url("https://froosty11.github.io/tmeit-orks/img/px_battlewagon.webp?v=a5e4662c") center/contain no-repeat;animation:approach 12s cubic-bezier(.62,0,.9,.55) infinite,judder .28s steps(2) infinite}
-[data-profile=footer]::after{width:150px;height:137px;--end-x:80%;
- background:url("https://froosty11.github.io/tmeit-orks/img/px_wazdakka.png?v=3d5fa7d4") center/contain no-repeat;animation:approach 6s cubic-bezier(.62,0,.9,.55) -2.5s infinite,judder .18s steps(2) infinite}
-[data-profile=qualifications]::before{width:128px;height:110px;--end-x:18%;
- background:url("https://froosty11.github.io/tmeit-orks/img/px_warbiker_a.png?v=0885d59c") center/contain no-repeat;animation:approach 5.5s cubic-bezier(.62,0,.9,.55) -4s infinite,judder .2s steps(2) infinite}
-[data-profile=qualifications]::after{width:128px;height:99px;--end-x:64%;
- background:url("https://froosty11.github.io/tmeit-orks/img/px_warbiker_b.png?v=e85861bd") center/contain no-repeat;animation:approach 7s cubic-bezier(.62,0,.9,.55) -6s infinite,judder .22s steps(2) infinite}
+[data-profile=webring-title]::after{width:253px;height:160px;--end-x:22%;
+ background:url("https://froosty11.github.io/tmeit-orks/img/pxt_trukk.png?v=c79b7c91") center/contain no-repeat;animation:approach 10s cubic-bezier(.62,0,.9,.55) -5.5s infinite,judder .24s steps(2) infinite}
+[data-profile=footer]::after{width:187px;height:163px;--end-x:80%;
+ background:url("https://froosty11.github.io/tmeit-orks/img/pxt_wazdakka.png?v=599dd80a") center/contain no-repeat;animation:approach 6s cubic-bezier(.62,0,.9,.55) -2.5s infinite,judder .18s steps(2) infinite}
+[data-profile=qualifications]::before{width:176px;height:150px;--end-x:62%;
+ background:url("https://froosty11.github.io/tmeit-orks/img/pxt_redbike.png?v=b84c8a1b") center/contain no-repeat;animation:approach 5.5s cubic-bezier(.62,0,.9,.55) -4s infinite,judder .2s steps(2) infinite}
+[data-profile=qualifications]::after{width:176px;height:119px;--end-x:12%;
+ background:url("https://froosty11.github.io/tmeit-orks/img/pxt_warbiker.png?v=267bbc40") center/contain no-repeat;animation:approach 7.5s cubic-bezier(.62,0,.9,.55) -6s infinite,judder .22s steps(2) infinite}
 /* da Stompa loomin' in da haze on da horizon */
 [data-profile=webring]::before{left:5%;bottom:126px;width:110px;height:88px;image-rendering:auto;z-index:1;
  background:url("https://froosty11.github.io/tmeit-orks/img/px_stompa.webp?v=0647c603") center bottom/contain no-repeat;filter:sepia(.45) saturate(.8) brightness(.72) contrast(.85);opacity:.9;
